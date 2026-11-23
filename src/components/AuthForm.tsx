@@ -9,7 +9,7 @@ export function AuthForm({
   searchParams,
 }: {
   title: string;
-  action: (fd: FormData) => Promise<void>;
+  action: string; // route handler URL; a plain post so the browser does a full page load
   submit: string;
   alt: { href: string; text: string; link: string };
   searchParams: SP;
@@ -25,14 +25,14 @@ export function AuthForm({
         </div>
         <h1 className="scene-rule">{title}</h1>
         <Flash searchParams={searchParams} />
-        <form action={action} className="grid gap-5">
+        <form action={action} method="post" className="grid gap-5">
           <div>
             <label className="scene-label" htmlFor="username">Username</label>
             <input id="username" name="username" className="scene-input" required autoComplete="username" />
           </div>
           <div>
             <label className="scene-label" htmlFor="password">Password</label>
-            <input id="password" name="password" type="password" className="scene-input" required autoComplete="current-password" />
+            <input id="password" name="password" type="password" className="scene-input" required autoComplete={action.endsWith("register") ? "new-password" : "current-password"} />
           </div>
           <button className="btn-sec mt-2 w-full">{submit}</button>
         </form>
