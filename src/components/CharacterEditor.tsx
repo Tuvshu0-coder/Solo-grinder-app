@@ -173,8 +173,9 @@ function ItemPicker({ cat, avatar, has, onWear, onTint, onBuy, coins, pending }:
           <span className="flex items-center gap-2">
             {curItem.name} — <Coin scale={2} /> {curItem.price}
           </span>
+          {coins < curItem.price && <span>{curItem.price - coins} more coins needed</span>}
           <button type="button" className="btn-buy" disabled={pending || coins < curItem.price} onClick={() => onBuy(curItem)}>
-            {coins < curItem.price ? `${curItem.price - coins} more coins needed` : "Buy"}
+            Buy
           </button>
         </div>
       )}

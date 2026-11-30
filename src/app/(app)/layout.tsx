@@ -16,7 +16,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
           { href: "/tasks", label: "Tasks" },
           { href: "/pomodoro", label: "Pomodoro" },
           { href: "/subjects", label: "Subjects" },
-          { href: "/achievements", label: "Achievement" },
+          { href: "/achievements", label: "Achievements" },
           { href: "/character", label: "Character" },
           { href: "/guild", label: "Guild" },
         ]}

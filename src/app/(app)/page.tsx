@@ -63,11 +63,11 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
             <h1 className="m-0 truncate text-3xl font-normal">{user.username}</h1>
             <span className="muted">Player No.{String(user.id).padStart(3, "0")}</span>
           </div>
-          <dl className="mt-4 mb-5 grid grid-cols-2 gap-x-8 gap-y-3 md:grid-cols-5">
+          <dl className="mt-4 mb-5 grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-3">
             <HudStat label="Level" value={user.levelId} />
             <HudStat label="Rank" value={<RankBadge rank={user.level.rank} />} />
             <HudStat label="Total XP" value={user.totalXp.toLocaleString()} />
-            <HudStat label="Streak" value={<span className="flex items-center gap-3"><Icon name="flame" scale={3} />{user.streak} days</span>} />
+            <HudStat label="Streak" value={<span className="flex items-center gap-2 whitespace-nowrap"><Icon name="flame" scale={2} />{user.streak} <span className="font-sans text-base">days</span></span>} />
             <HudStat label="Coins" value={<Link href="/character" className="flex items-center gap-3 text-[var(--white)] no-underline"><Coin scale={2} />{user.coins.toLocaleString()}</Link>} />
           </dl>
           <div className="flex flex-wrap justify-between gap-x-4">
@@ -84,7 +84,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
           {/* ---------- what is due ---------- */}
           <section className="panel order-1 lg:order-none">
             <div className="panel-head">
-              <h2 className="m-0 text-base font-normal">Up next</h2>
+              <h2 className="m-0 text-base">Up next</h2>
               <Link href="/tasks" className="flex shrink-0 items-center gap-2">All <Icon name="cursor" scale={2} color={COLORS.white} /></Link>
             </div>
             {upcoming.length === 0 ? (
@@ -107,9 +107,10 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
           {/* ---------- xp chart ---------- */}
           <section className="panel order-4 lg:order-none">
             <div className="panel-head mint">
-              <h2 className="m-0 text-base font-normal">XP, last 14 days</h2>
+              <h2 className="m-0 text-base">XP, last 14 days</h2>
               <span className="muted">up to {DAILY_XP_CAP} a day</span>
             </div>
+            {history.every((l) => l.xpAmount === 0) && <p className="muted m-0">No XP in the last 14 days. Finish a task to start.</p>}
             <div className="flex items-end gap-[6px]" style={{ height: CHART_H }}>
               {days.map((d) => {
                 const v = perDay.get(d) ?? 0;
@@ -136,7 +137,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
           {/* ---------- today ---------- */}
           <section className="panel order-2 lg:order-none">
             <div className="panel-head">
-              <h2 className="m-0 text-base font-normal">Today</h2>
+              <h2 className="m-0 text-base">Today</h2>
               <span>{today.slice(5)}</span>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-x-4">
@@ -166,7 +167,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
           {/* ---------- finish timing ---------- */}
           <section className="panel order-3 lg:order-none">
             <div className="panel-head mint">
-              <h2 className="m-0 text-base font-normal">Finished tasks</h2>
+              <h2 className="m-0 text-base">Finished tasks</h2>
               <span className="muted">{done.length}</span>
             </div>
             <StatRow label="Early (×1.2+)" value={early} cls="badge-violet" />
@@ -185,9 +186,9 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
 
           {/* ---------- recent xp ---------- */}
           <section className="panel order-5 lg:order-none">
-            <div className="panel-head mint"><h2 className="m-0 text-base font-normal">XP history</h2></div>
+            <div className="panel-head mint"><h2 className="m-0 text-base">XP history</h2></div>
             {recent.length === 0 && <p className="muted m-0">No XP yet.</p>}
-            <ul className="m-0 grid list-none gap-1 p-0">
+            <ul className="m-0 grid list-none grid-cols-1 gap-1 p-0">
               {recent.map((l) => (
                 <li key={l.id} className="flex items-baseline gap-3">
                   <span className="min-w-0 flex-1 truncate">{XP_SOURCES[l.source] ?? l.source}</span>

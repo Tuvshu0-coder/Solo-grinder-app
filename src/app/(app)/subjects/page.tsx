@@ -39,8 +39,8 @@ export default async function SubjectsPage({ searchParams }: { searchParams: SP 
             const late = s.tasks.filter((t) => t.status === "LATE").length;
             const open = total - done;
             return (
-              <li key={s.id} className="panel flex flex-col gap-3">
-                <h2 className="m-0 text-xl font-normal break-words">{s.name}</h2>
+              <li key={s.id} className="panel @container flex flex-col gap-3">
+                <h2 className="card-title item-title xl mb-0">{s.name}</h2>
                 {total === 0 ? (
                   <p className="muted m-0">No tasks yet</p>
                 ) : (

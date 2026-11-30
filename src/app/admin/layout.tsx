@@ -12,7 +12,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           { href: "/admin", label: "Stats" },
           { href: "/admin/users", label: "Users" },
           { href: "/admin/quests", label: "Quest templates" },
-          { href: "/admin/achievements", label: "Achievement" },
+          { href: "/admin/achievements", label: "Achievements" },
           { href: "/admin/levels", label: "Level" },
         ]}
       />
