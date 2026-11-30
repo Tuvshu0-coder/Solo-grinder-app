@@ -1,25 +1,29 @@
 # Solo Grinding (Java web version)
 
 The same site as the Next.js version, rebuilt with **Java Servlets + JSP + JDBC**, the stack from
-Lesson 10. It uses the same database file, so every account, task and XP point carries over.
+Lesson 10, with a **MySQL** database. The Next.js version still uses its own SQLite file, so after
+the one-time copy below the two sites no longer share data.
 
 ## Run it (IntelliJ)
 
-1. **File > Open** this `java` folder. IntelliJ reads `pom.xml` and downloads the libraries.
-2. Open `src/main/java/server/WebLauncher.java`, right-click it, choose **Run 'WebLauncher.main()'**.
-3. Open <http://localhost:8080/>. Admin login: **admin / admin123**.
+1. **File > Open** this `java` folder. IntelliJ reads `pom.xml` and downloads the libraries
+   (click the Maven reload button if it was already open).
+2. Copy `db.properties.example` to `db.properties` and type your MySQL password in it.
+3. **Once, before the first start**, to keep your old accounts and tasks: run
+   `service.SqliteImport.main()`. It copies `../prisma/dev.db` into MySQL and leaves the file as it is.
+4. Open `src/main/java/server/WebLauncher.java`, right-click it, choose **Run 'WebLauncher.main()'**.
+5. Open <http://localhost:8080/>. Admin login: **admin / admin123**.
 
-The database is `../prisma/dev.db` (shared with the Next.js app). To use another file, add
-`-Dsg.db=path/to/file.db` to the run configuration's VM options. An empty or missing file is
-created and filled with levels, quests, achievements and the admin account on first start.
+The `solo_grinding` database and its tables are created automatically. An empty database is filled
+with levels, quests, achievements and the admin account.
 
-Tests: right-click `src/test/java`, **Run 'All Tests'** (or `mvn test`). 19 tests cover the game
-rules and run the engine end-to-end against a throwaway database.
+Tests: right-click `src/test/java`, **Run 'All Tests'** (or `mvn test`). 21 tests cover the game
+rules and run the engine end-to-end. They **wipe and recreate** `solo_grinding_test`.
 
 ## How it is organised (MVC)
 
 ```
-Browser -> AuthFilter -> Servlet (controller) -> Service (game rules) -> DAO (SQL) -> SQLite
+Browser -> AuthFilter -> Servlet (controller) -> Service (game rules) -> DAO (SQL) -> MySQL
                             |  request.setAttribute(...)
                             +-> forward -> JSP (view) -> HTML
 ```

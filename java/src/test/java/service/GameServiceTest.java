@@ -7,19 +7,26 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import dao.GuildDAO;
+import dao.LevelDAO;
 import dao.QuestDAO;
 import dao.SubjectDAO;
 import dao.TaskDAO;
@@ -47,11 +54,21 @@ class GameServiceTest {
 
     @BeforeAll
     static void freshDatabase() throws Exception {
-        Path file = Files.createTempFile("solo-grinding-test", ".db");
-        Files.delete(file); // DbSetup creates it from schema.sql
-        file.toFile().deleteOnExit();
-        DBManager.usePath(file.toString());
-        DbSetup.ensure();
+        DBManager.useTestDatabase();
+        try (Connection con = DBManager.getConnection(); Statement st = con.createStatement()) {
+            String name = con.getCatalog();
+            if (!name.endsWith("_test")) throw new IllegalStateException("Refusing to wipe \"" + name + "\": testUrl must end in _test");
+            st.executeUpdate("DROP DATABASE `" + name + "`");
+            st.executeUpdate("CREATE DATABASE `" + name + "`");
+        }
+        DbSetup.ensure(); // creates the tables from schema.sql
+    }
+
+    static int maxId(Connection con, String table) throws SQLException {
+        try (Statement st = con.createStatement(); ResultSet rs = st.executeQuery("SELECT MAX(id) FROM " + table)) {
+            rs.next();
+            return rs.getInt(1);
+        }
     }
 
     static Instant ago(Duration d) { return NOW.minus(d); }
@@ -61,15 +78,14 @@ class GameServiceTest {
         return DBManager.transaction(con -> {
             int id = new UserDAO(con).insert("t" + System.nanoTime() + "_" + counter++, "x", "STUDENT", NOW);
             new SubjectDAO(con).insert(id, "Test");
-            int subjectId = (int) con.createStatement().executeQuery("SELECT MAX(id) FROM Subject").getLong(1);
-            return new Player(id, subjectId);
+            return new Player(id, maxId(con, "Subject"));
         });
     }
 
     static int task(Player p, Instant createdAt, Instant deadline, TaskType type) throws Exception {
         return DBManager.transaction(con -> {
             new TaskDAO(con).insert(p.subjectId(), "t", type, deadline, createdAt);
-            return (int) con.createStatement().executeQuery("SELECT MAX(id) FROM Task").getLong(1);
+            return maxId(con, "Task");
         });
     }
 
@@ -195,6 +211,38 @@ class GameServiceTest {
             return null;
         });
         assertNull(read(con -> new GuildDAO(con).find(guildId)));
+    }
+
+    @Test
+    void simultaneousRequestsAssignOneSetOfDailyQuests() throws Exception {
+        Player p = player();
+        task(p, ago(DAY.multipliedBy(2)), ahead(DAY.multipliedBy(10)), TaskType.LAB);
+        try (ExecutorService pool = Executors.newFixedThreadPool(4)) {
+            Callable<Object> assign = () -> DBManager.transaction(con -> {
+                new GameService(con).ensureDailyQuests(p.userId(), NOW);
+                return null;
+            });
+            for (Future<Object> f : pool.invokeAll(Collections.nCopies(4, assign))) f.get();
+        }
+        assertEquals(3, read(con -> new QuestDAO(con).findDaily(p.userId(), MnTime.dayKey(NOW), false)).size());
+    }
+
+    @Test
+    void mysqlKeepsOldBehaviour() throws Exception {
+        String name = "CaseUser" + System.nanoTime() % 100000;
+        read(con -> { new UserDAO(con).insert(name, "x", "STUDENT", NOW); return null; });
+        assertNull(read(con -> new UserDAO(con).findByUsername(name.toLowerCase()))); // logins are case-sensitive
+        assertEquals(1, read(con -> new UserDAO(con).findStudents(name.toLowerCase())).size()); // admin search is not
+        assertEquals(0, read(con -> new UserDAO(con).findStudents("%")).size()); // % is searched literally
+        read(con -> {
+            LevelDAO levels = new LevelDAO(con);
+            levels.save(61, 80000, "S");
+            levels.save(61, 90000, "A"); // second save updates
+            levels.insertIfMissing(61, 1, "E"); // seed never overwrites
+            assertEquals(90000, levels.find(61).getMinXp());
+            new UserDAO(con).recomputeAllLevels();
+            return null;
+        });
     }
 
     @Test

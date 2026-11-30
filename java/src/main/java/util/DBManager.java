@@ -3,35 +3,65 @@
 // Unlike Lesson 10, DAOs do not open their own connection: a DAO receives a Connection in its
 // constructor. That lets one action (e.g. finishing a task: XP + quests + achievements + level)
 // run several DAOs inside ONE transaction, so it is all saved or none of it is.
+//
+// The MySQL address, user and password come from db.properties (see db.properties.example).
+// That file is not committed to Git, so your password never leaves your computer.
 package util;
 
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
-
-import org.sqlite.SQLiteConfig;
+import java.util.Properties;
 
 public final class DBManager {
 
-    // The SQLite file. Default = the original app's database, so accounts and progress carry over.
-    // shortcut: path is relative to the "java" folder; move it next to this project once the TypeScript app is removed.
-    private static volatile String path = System.getProperty("sg.db", "../prisma/dev.db");
+    private static final int LOCK_WAIT_SECONDS = 10;
+
+    private static volatile Properties settings;
+    private static volatile String urlOverride;
 
     private DBManager() {}
 
-    /** Tests point the app at a throwaway database file. */
-    public static void usePath(String newPath) {
-        path = newPath;
+    /** Reads db.properties (or the file named by -Dsg.db.config) once. */
+    private static Properties settings() throws SQLException {
+        if (settings == null) {
+            Path file = Path.of(System.getProperty("sg.db.config", "db.properties"));
+            Properties p = new Properties();
+            try (Reader in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+                p.load(in);
+            } catch (IOException e) {
+                throw new SQLException("Cannot read " + file.toAbsolutePath()
+                        + ". Copy db.properties.example to db.properties and set your MySQL password.", e);
+            }
+            settings = p;
+        }
+        return settings;
+    }
+
+    private static String required(String key) throws SQLException {
+        String value = settings().getProperty(key);
+        if (value == null) throw new SQLException("db.properties has no \"" + key + "\" line.");
+        return value;
+    }
+
+    /** Tests switch to the throwaway database named by "testUrl". */
+    public static void useTestDatabase() throws SQLException {
+        urlOverride = required("testUrl");
     }
 
     public static Connection getConnection() throws SQLException {
-        SQLiteConfig config = new SQLiteConfig();
-        config.enforceForeignKeys(true);   // ON DELETE CASCADE only works with this on
-        config.setBusyTimeout(5000);       // wait for another writer instead of failing at once
-        // A transaction takes the write lock when it starts, so two requests can never both
-        // "check, then insert" at the same time (this fixes the duplicate daily quests).
-        config.setTransactionMode(SQLiteConfig.TransactionMode.IMMEDIATE);
-        return DriverManager.getConnection("jdbc:sqlite:" + path, config.toProperties());
+        String url = urlOverride != null ? urlOverride : required("url");
+        // shortcut: a new connection per request; add a connection pool if many people use the site at once.
+        Connection con = DriverManager.getConnection(url, required("user"), required("password"));
+        con.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+        return con;
     }
 
     /** A piece of work that uses one connection. */
@@ -50,6 +80,7 @@ public final class DBManager {
     /** Runs work inside one transaction: commit if it finishes, roll back if anything throws. */
     public static <T> T transaction(Work<T> work) throws SQLException {
         try (Connection con = getConnection()) {
+            lockWriter(con);
             con.setAutoCommit(false);
             try {
                 T result = work.run(con);
@@ -58,6 +89,19 @@ public final class DBManager {
             } catch (SQLException | RuntimeException e) {
                 con.rollback();
                 throw e;
+            }
+        } // closing the connection releases the lock, after the commit
+    }
+
+    /**
+     * Only one transaction at a time per database, so two requests can never both "check, then insert"
+     * (duplicate daily quests, passing the daily XP cap). MySQL does not guarantee this by itself.
+     */
+    private static void lockWriter(Connection con) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement("SELECT GET_LOCK(CONCAT('sg.', DATABASE()), ?)")) {
+            ps.setInt(1, LOCK_WAIT_SECONDS);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next() || rs.getInt(1) != 1) throw new SQLException("The database is busy. Try again.");
             }
         }
     }

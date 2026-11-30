@@ -1,5 +1,5 @@
 // DbSetup: makes sure the database is ready when the app starts.
-//  - empty database file -> create the tables from src/main/resources/schema.sql
+//  - create any missing tables from src/main/resources/schema.sql
 //  - then add the starting data if it is missing: levels 1-60, daily quest templates,
 //    achievements and the admin account (admin / admin123).
 // Running it on an existing database changes nothing that is already there.
@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Instant;
@@ -31,31 +30,25 @@ public final class DbSetup {
     private DbSetup() {}
 
     public static void ensure() throws SQLException, IOException {
-        try (Connection con = DBManager.getConnection()) {
-            if (!tableExists(con, "Level")) createTables(con);
-        }
+        createTables();
         DBManager.transaction(con -> {
             seed(con);
             return null;
         });
     }
 
-    private static boolean tableExists(Connection con, String name) throws SQLException {
-        try (ResultSet rs = con.getMetaData().getTables(null, null, name, null)) {
-            return rs.next();
-        }
-    }
-
-    private static void createTables(Connection con) throws SQLException, IOException {
+    /** Creates any table that does not exist yet. */
+    static void createTables() throws SQLException, IOException {
         String sql;
         try (InputStream in = DbSetup.class.getResourceAsStream("/schema.sql")) {
             if (in == null) throw new IOException("schema.sql is missing from the classpath");
             sql = new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
-        try (Statement st = con.createStatement()) {
-            for (String part : sql.split(";")) {
-                String stmt = part.lines().filter(l -> !l.trim().startsWith("--")).reduce("", (a, b) -> a + "\n" + b).trim();
-                if (!stmt.isEmpty()) st.executeUpdate(stmt);
+        // drop comments first: they may contain ";"
+        sql = sql.replaceAll("--[^\\n]*", "");
+        try (Connection con = DBManager.getConnection(); Statement st = con.createStatement()) {
+            for (String statement : sql.split(";")) {
+                if (!statement.isBlank()) st.executeUpdate(statement);
             }
         }
     }
