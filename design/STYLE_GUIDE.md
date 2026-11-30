@@ -50,8 +50,11 @@ third-party artist, confirm its license allows use and credit the artist here an
 
 ## Type
 
-**Departure Mono** (SIL OFL 1.1, © Helena Zhang), unmodified, `design/fonts/`. 11px grid, real
-**Ө ө Ү ү**, slashed zero. Sizes: 22px body (line 33), 33px titles (44), 44px hero numbers (55).
+- **Regular text:** Frick Regular (SIL OFL 1.1, © Dennis Grauel), 22px (line 33).
+- **Big text:** Super Mario 256 by fsuarez913. Page titles up to 66px, panel, card and item names 33px,
+  subject names up to 36px, scaled to their card (all shrink on phones), plus hero numbers, brand and rank badges.
+- **Missing characters** (e.g. Cyrillic): Departure Mono. No system fonts.
+- Frick and Super Mario 256 are capitals only, including typed input. Font files and licence notes: `src/app/fonts/`.
 
 ## Components
 

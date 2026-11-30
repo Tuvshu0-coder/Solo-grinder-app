@@ -33,7 +33,7 @@ export default async function GuildPage({ searchParams }: { searchParams: SP }) 
         )}
         <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2">
           <form action={createGuild} className="panel grid gap-4">
-            <div className="panel-head"><h2 className="m-0 text-base font-normal">New guild</h2></div>
+            <div className="panel-head"><h2 className="m-0 text-base">New guild</h2></div>
             <div>
               <label className="label" htmlFor="g-name">Guild name</label>
               <input id="g-name" name="name" className="input" required maxLength={40} />
@@ -41,7 +41,7 @@ export default async function GuildPage({ searchParams }: { searchParams: SP }) 
             <button className="btn justify-self-start" disabled={!!coolingDown}>Create guild</button>
           </form>
           <form action={joinGuild} className="panel grid gap-4">
-            <div className="panel-head mint"><h2 className="m-0 text-base font-normal">Join with a code</h2></div>
+            <div className="panel-head mint"><h2 className="m-0 text-base">Join with a code</h2></div>
             <div>
               <label className="label" htmlFor="g-code">Invite code</label>
               <input id="g-code" name="code" className="input uppercase" placeholder="e.g. 3FA9C21B" required />
@@ -80,7 +80,7 @@ export default async function GuildPage({ searchParams }: { searchParams: SP }) 
         {/* ---------- leaderboard ---------- */}
         <section className="panel">
           <div className="panel-head">
-            <h2 className="m-0 text-base font-normal">Weekly leaderboard</h2>
+            <h2 className="m-0 text-base">Weekly leaderboard</h2>
             <span>{totalWeekXp} XP total</span>
           </div>
           <ol className="m-0 list-none p-0">
@@ -137,7 +137,7 @@ export default async function GuildPage({ searchParams }: { searchParams: SP }) 
         <div className="grid grid-cols-1 gap-8">
           {/* ---------- weekly guild quest ---------- */}
           <section className="panel">
-            <div className="panel-head mint"><h2 className="m-0 text-base font-normal">Guild quest</h2></div>
+            <div className="panel-head mint"><h2 className="m-0 text-base">Guild quest</h2></div>
             {quest ? (
               <div className="grid gap-2">
                 <div>{quest.title}</div>
@@ -184,9 +184,9 @@ export default async function GuildPage({ searchParams }: { searchParams: SP }) 
           </section>
 
           {/* ---------- invite + leave ---------- */}
-          <section className="panel grid gap-4">
-            <div className="panel-head mint"><h2 className="m-0 text-base font-normal">Invite code</h2></div>
-            <div className="dialog select-all text-center text-3xl tracking-[0.15em]">{guild.inviteCode}</div>
+          <section className="panel grid grid-cols-1 gap-4">
+            <div className="panel-head mint"><h2 className="m-0 text-base">Invite code</h2></div>
+            <div className="dialog select-all break-all text-center text-xl tracking-[0.1em]">{guild.inviteCode}</div>
             <p className="muted m-0">Send this code to friends so they can join.</p>
             <div className="dash-sep pt-4">
               <Dialog id="leave-guild" label="Leave guild" btn="btn-danger" title="Leave this guild?">

@@ -5,9 +5,9 @@
 @import "./scene.css";
 
 @theme inline {
-  /* Milker for all text; the pixel font only fills symbols Milker lacks (→ — – ≥ ² « » … ·) */
-  --font-sans: var(--font-logo), var(--font-pixel), sans-serif;
-  --font-mono: var(--font-logo), var(--font-pixel), sans-serif;
+  /* Frick for regular text (the pixel font fills missing characters); big text gets Super Mario 256 below */
+  --font-sans: var(--font-text), var(--font-pixel), monospace;
+  --font-mono: var(--font-text), var(--font-pixel), monospace;
 
   /* approved palette (design/STYLE_GUIDE.md) */
   --color-white: var(--white);
@@ -62,7 +62,8 @@ html { background: var(--white); font-synthesis: none; }
 body {
   margin: 0;
   color: var(--ink);
-  font-family: var(--font-logo), var(--font-pixel), sans-serif;
+  font-family: var(--font-text), var(--font-pixel), monospace;
+  font-weight: bold;
   font-size: 22px;
   line-height: 33px;
   background: var(--white) var(--tex-dots);
@@ -88,7 +89,7 @@ svg.sprite { display: inline-block; vertical-align: middle; image-rendering: pix
   }
   .panel.mint { border-image-source: var(--frame-panel-mint); }
   .panel-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px;
     margin: -18px -22px 14px; padding: 6px 22px 4px;
     background: var(--violet); color: var(--white); clip-path: var(--notch-1);
   }
@@ -108,7 +109,7 @@ svg.sprite { display: inline-block; vertical-align: middle; image-rendering: pix
     border: 8px solid transparent; border-image: var(--frame-dialog) 4 fill / 8px stretch; image-rendering: pixelated;
   }
   .pop::backdrop { background: rgb(6 11 12 / 0.55); }
-  .pop-title { margin: 0 0 12px; font-size: 22px; font-weight: normal; color: var(--violet); }
+  .pop-title { margin: 0 0 12px; font-size: 22px; color: var(--violet); }
 
   /* inventory slot that holds a sprite */
   .slot {
@@ -126,7 +127,10 @@ svg.sprite { display: inline-block; vertical-align: middle; image-rendering: pix
     background: repeating-linear-gradient(180deg, var(--gray) 0 4px, transparent 4px 12px);
   }
   .ladder > li.on:not(:last-child)::before { background: repeating-linear-gradient(180deg, var(--violet) 0 4px, transparent 4px 12px); }
-  .card-title { margin: 0 0 8px; color: var(--violet); font-size: 22px; font-weight: normal; }
+  .card-title {
+    margin: 0 0 8px; padding-bottom: 8px; color: var(--ink); font-size: 22px; /* dotted underline sets it apart from body text */
+    background: repeating-linear-gradient(90deg, var(--gray) 0 4px, transparent 4px 12px) left bottom / 100% 4px no-repeat;
+  }
   .dialog {
     border: 8px solid transparent;
     border-image: var(--frame-dialog) 4 fill / 8px stretch;
@@ -154,7 +158,7 @@ svg.sprite { display: inline-block; vertical-align: middle; image-rendering: pix
   .btn-danger { border-image-source: var(--frame-btn-danger); color: var(--ink); } /* ink: white on rose is 3.8:1 */
   .btn-danger:active { border-image-source: var(--frame-btn-danger-on); }
   .btn:disabled, .btn-sec:disabled, .btn-ghost:disabled, .btn-buy:disabled, .btn-danger:disabled {
-    border-image-source: var(--frame-btn-off); color: var(--gray); cursor: not-allowed;
+    border-image-source: var(--frame-btn-off); color: var(--ink-2); cursor: not-allowed;
   }
 
   /* ---------- form controls ---------- */
@@ -204,12 +208,13 @@ svg.sprite { display: inline-block; vertical-align: middle; image-rendering: pix
   .seg { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
   .seg > b { width: 14px; min-width: 6px; flex: 0 1 auto; height: 18px; background: var(--violet); clip-path: var(--notch-1); }
   /* unfilled steps are pellets waiting to be eaten */
-  .seg > b.off { height: 18px; background: linear-gradient(var(--gray), var(--gray)) center / 4px 4px no-repeat; clip-path: none; }
+  .seg > b.off { height: 18px; background: linear-gradient(var(--ink-2), var(--ink-2)) center / 4px 4px no-repeat; clip-path: none; }
+  .hud .seg > b.off { background-image: linear-gradient(var(--gray), var(--gray)); } /* dark card needs light pellets */
   .seg.butter > b:not(.off) { background: var(--butter); box-shadow: inset 0 -4px 0 var(--peach-dark); }
 
   /* ---------- tables ---------- */
   .table { width: 100%; border-collapse: collapse; text-align: left; }
-  .table th { padding: 2px 8px; color: var(--ink-2); font-weight: normal; white-space: nowrap; }
+  .table th { padding: 2px 8px; color: var(--ink-2); white-space: nowrap; }
   .table td { padding: 4px 8px; vertical-align: middle; }
   .table tr { background: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px) left bottom / 100% 2px no-repeat; }
 
@@ -217,6 +222,9 @@ svg.sprite { display: inline-block; vertical-align: middle; image-rendering: pix
   .section-title { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 33px; line-height: 44px; font-weight: normal; }
   .rule { height: 4px; margin: 4px 0 18px; background: repeating-linear-gradient(90deg, var(--gray) 0 4px, transparent 4px 12px); }
   .muted { color: var(--ink-2); }
+
+  /* big text (33px and up, plus the brand and rank badges) uses Super Mario 256; Frick fills symbols it lacks */
+  .section-title, .brand, .rank, .text-xl, .text-2xl, .text-3xl { font-family: var(--font-title), var(--font-text), var(--font-pixel), monospace; }
 
   /* ---------- shell & sidebar (a game menu screen: ink panel, ▶ cursor on the current page) ---------- */
   .shell { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
@@ -272,7 +280,7 @@ svg.sprite { display: inline-block; vertical-align: middle; image-rendering: pix
   .scene-text a { color: var(--white); }
   .scene :focus-visible { outline-color: var(--white); }
   /* form sits straight on the sky: title as a divider line, dark slate fields, light button */
-  .scene-rule { display: flex; align-items: center; gap: 16px; margin: 0 0 18px; font-size: 22px; font-weight: normal; }
+  .scene-rule { display: flex; align-items: center; gap: 16px; margin: 0 0 18px; font-size: 22px; }
   .scene-rule::before, .scene-rule::after { content: ""; flex: 1; height: 2px; background: var(--gray); }
   .scene-label { display: block; margin-bottom: 4px; }
   .scene-input {
@@ -300,7 +308,7 @@ svg.sprite { display: inline-block; vertical-align: middle; image-rendering: pix
   .pick:hover { border-image-source: var(--frame-panel-vl); }
   .pick.on { border-image-source: var(--frame-panel-vl); outline: 4px solid var(--violet); outline-offset: 2px; }
   .pick-art { display: grid; place-items: end center; height: 112px; }
-  .swatch { width: 40px; height: 40px; padding: 0; border: 0; cursor: pointer; box-shadow: inset 0 0 0 3px var(--ink); }
+  .swatch { width: 44px; height: 44px; padding: 0; border: 0; cursor: pointer; box-shadow: inset 0 0 0 3px var(--ink); }
   .swatch.on { outline: 4px solid var(--violet); outline-offset: 3px; }
 }
 
@@ -322,6 +330,21 @@ svg.sprite { display: inline-block; vertical-align: middle; image-rendering: pix
   .brand b { display: inline; }
   .side-foot { margin: 0 0 0 auto; flex-direction: row; align-items: center; gap: 12px; }
   .side-sub { display: inline; margin-left: 8px; }
-  .side-nav { order: 3; width: 100%; flex-direction: row; flex-wrap: wrap; }
+  .side-nav { order: 3; width: 100%; min-width: 0; flex-direction: row; overflow-x: auto; }
   .tab:not(.on) .sprite { display: none; }
 }
+/* phones: brand, name and log out share one row (after the 900px block so it wins); the dashboard shows the stats */
+@media (max-width: 700px) {
+  .side-sub { display: none; }
+}
+
+/* ---------- oversized headings. Outside @layer, so they beat the Tailwind size classes in the markup.
+   Sizes shrink with the screen so ordinary words never split on phones. ---------- */
+.section-title, .panel-head > :first-child, .card-title, .pop-title, .scene-rule, .item-title {
+  font-family: var(--font-title), var(--font-text), var(--font-pixel), monospace;
+  font-size: clamp(24px, 7vw, 33px); line-height: 1.25; min-width: 0; overflow-wrap: anywhere;
+}
+.section-title, .hud h1 { font-size: clamp(33px, 6vw, 66px); }
+.hud h1 { line-height: 1.2; }
+.item-title.xl { font-size: clamp(22px, 11cqw, 36px); } /* scales with its card, so three cards fit a row */
+@media (max-width: 360px) { .section-title { font-size: 27px; } } /* "Achievements" on the narrowest phones */

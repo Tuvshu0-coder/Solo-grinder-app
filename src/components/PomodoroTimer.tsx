@@ -304,7 +304,7 @@ export default function PomodoroTimer({ avatar }: { avatar?: Avatar }) {
       <section className="panel">
         <div className="panel-head">
           <span>Study corner</span>
-          <span className="muted">LO-FI STUDY</span>
+          <span>LO-FI STUDY</span>
         </div>
         <div className="relative isolate h-[270px] overflow-hidden border-4 border-[var(--ink)] bg-[var(--violet-light)] sm:h-[310px]">
           {youtubeVideo ? (

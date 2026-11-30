@@ -80,7 +80,7 @@ export default async function TasksPage({ searchParams }: { searchParams: SP }) 
               return (
                 <section key={g.key} className="panel @container">
                   <div className={`panel-head ${g.head}`}>
-                    <h2 className="m-0 text-base font-normal">{g.title}</h2>
+                    <h2 className="m-0 text-base">{g.title}</h2>
                     <span>{list.length}</span>
                   </div>
                   <ul className="m-0 list-none p-0">
@@ -132,7 +132,7 @@ export default async function TasksPage({ searchParams }: { searchParams: SP }) 
 
         <aside className="panel lg:sticky lg:top-8" aria-label="New task">
           <div className="panel-head">
-            <h2 className="m-0 text-base font-normal">New task</h2>
+            <h2 className="m-0 text-base">New task</h2>
           </div>
           {subjects.length === 0 ? (
             <div className="grid gap-3">
@@ -140,7 +140,7 @@ export default async function TasksPage({ searchParams }: { searchParams: SP }) 
               <Link href="/subjects" className="btn justify-self-start">Add a subject</Link>
             </div>
           ) : (
-            <form action={createTask} className="grid gap-4">
+            <form action={createTask} className="grid grid-cols-1 gap-4">
               <div>
                 <label className="label" htmlFor="t-subject">Subject</label>
                 <select id="t-subject" name="subjectId" className="input" required>

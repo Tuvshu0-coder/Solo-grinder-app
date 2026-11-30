@@ -28,7 +28,7 @@ export default async function AchievementsPage() {
 
   return (
     <>
-      <PageTitle sub="Each achievement can be earned once.">Achievement</PageTitle>
+      <PageTitle sub="Each achievement can be earned once.">Achievements</PageTitle>
 
       <div className="hud mb-10 flex flex-wrap items-center gap-x-8 gap-y-3">
         <Icon name="medal" scale={4} />
@@ -39,11 +39,11 @@ export default async function AchievementsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-2">
         {ladders.map((l) => (
           <section key={l.type} className="panel">
             <div className="panel-head">
-              <h2 className="m-0 text-base font-normal">{l.label}</h2>
+              <h2 className="m-0 text-base">{l.label}</h2>
               <span>Now {current[l.type] ?? 0}</span>
             </div>
             <ol className="ladder">
@@ -59,7 +59,7 @@ export default async function AchievementsPage() {
                     </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                        <h3 className={`m-0 text-base font-normal ${at ? "" : "text-ink-2"}`}>{a.name}</h3>
+                        <h3 className={`item-title m-0 ${at ? "" : "text-ink-2"}`}>{a.name}</h3>
                         <span className={`badge ${at ? "badge-violet" : "badge-vl"}`}>+{a.xpReward} XP</span>
                       </div>
                       <p className="muted m-0">{a.description}</p>

@@ -42,7 +42,7 @@ export function TaskSummary({
   if (compact) {
     return (
       <div className="min-w-0">
-        <div className="truncate">{task.title}</div>
+        <div className="item-title">{task.title}</div>
         <div className="flex flex-wrap gap-x-4">
           <span className="muted truncate">{task.subject.name}</span>
           {task.status !== "DONE" && <span className={left.tone}>{left.text}</span>}
@@ -52,7 +52,7 @@ export function TaskSummary({
   }
   return (
     <div className="min-w-0">
-      <div className="truncate">{task.title}</div>
+      <div className="item-title">{task.title}</div>
       <div className="muted truncate">{task.subject.name} / {TASK_TYPES[task.type as TaskType] ?? task.type}</div>
       <div className="flex flex-wrap gap-x-4">
         {task.status !== "DONE" && <span className={left.tone}>{left.text}</span>}

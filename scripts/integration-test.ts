@@ -98,6 +98,15 @@ async function main() {
     ok(`3 different daily quests: ${qs.map((q) => q.template.goalType).join(", ")}`);
   }
 
+  // 6b. A layout and its page call ensureDailyQuests at the same moment: still only one set.
+  {
+    const { u, s } = await mkUser();
+    await mkTask(s.id, ago(2 * DAY), ahead(10 * DAY), "LAB");
+    await Promise.all(Array.from({ length: 4 }, () => ensureDailyQuests(u.id)));
+    assert.equal(await prisma.dailyQuest.count({ where: { userId: u.id } }), 3);
+    ok("concurrent calls assign one set of daily quests");
+  }
+
   // 7. Guild: quest reward, leaderboard excludes GUILD_QUEST, succession, deletion.
   {
     const A = await mkUser();

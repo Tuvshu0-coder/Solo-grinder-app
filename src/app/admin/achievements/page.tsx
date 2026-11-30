@@ -47,7 +47,7 @@ export default async function AdminAchievements({ searchParams }: { searchParams
   });
   return (
     <>
-      <PageTitle sub="Achievement XP counts toward the 400 XP daily cap.">Achievement</PageTitle>
+      <PageTitle sub="Achievement XP counts toward the 400 XP daily cap.">Achievements</PageTitle>
       <Flash searchParams={searchParams} />
       <div className="card mb-4">
         <h2 className="card-title">New achievement</h2>

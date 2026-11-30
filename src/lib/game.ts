@@ -79,8 +79,8 @@ function shuffle<T>(a: T[]): T[] {
 
 export async function ensureDailyQuests(userId: number, now = new Date()) {
   const today = dayKey(now);
-  const existing = await prisma.dailyQuest.count({ where: { userId, questDate: today } });
-  if (existing > 0) return;
+  const where = { userId, questDate: today };
+  if (await prisma.dailyQuest.count({ where })) return;
 
   const templates = await prisma.questTemplate.findMany({ where: { isActive: true } });
   const openTasks = await prisma.task.findMany({
@@ -114,8 +114,14 @@ export async function ensureDailyQuests(userId: number, now = new Date()) {
     if (!picked.includes(t)) picked.push(t);
   }
 
-  await prisma.dailyQuest.createMany({
-    data: picked.map((t) => ({ userId, templateId: t.id, questDate: today })),
+  await prisma.$transaction(async (tx) => {
+    // The layout and its page run this at once. Writing first takes SQLite's write lock, so the second
+    // caller waits here and then sees the first caller's quests.
+    await tx.user.update({ where: { id: userId }, data: { streak: { increment: 0 } } });
+    if (await tx.dailyQuest.count({ where })) return;
+    await tx.dailyQuest.createMany({
+      data: picked.map((t) => ({ userId, templateId: t.id, questDate: today })),
+    });
   });
 }
 
