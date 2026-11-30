@@ -1,16 +1,10 @@
 import { PageTitle } from "@/components/ui";
-import { requireUser } from "@/lib/auth";
-import { normalizeAvatar } from "@/lib/avatar";
-import PomodoroTimer from "@/components/PomodoroTimer";
 
-export default async function PomodoroPage() {
-  const user = await requireUser();
+// The timer itself lives in the student layout so it keeps running on other pages.
+export default function PomodoroPage() {
   return (
-    <>
-      <PageTitle sub="Pick your focus time and study without skipping your breaks.">
-        Pomodoro
-      </PageTitle>
-      <PomodoroTimer avatar={normalizeAvatar(user.avatar)} />
-    </>
+    <PageTitle sub="Pick your focus time and study without skipping your breaks.">
+      Pomodoro
+    </PageTitle>
   );
 }

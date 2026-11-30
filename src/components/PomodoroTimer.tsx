@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Hero } from "./pixel";
 import type { Avatar } from "@/lib/avatar";
 
@@ -58,7 +59,13 @@ function playLofiChord(context: AudioContext, output: GainNode, chordIndex: numb
   });
 }
 
+// Rendered once by the student layout, so the timer and music survive page changes.
+// Away from /pomodoro it shrinks to a mini player (YouTube-style, "i" toggles).
 export default function PomodoroTimer({ avatar }: { avatar?: Avatar }) {
+  const path = usePathname();
+  const router = useRouter();
+  const mini = path !== "/pomodoro";
+  const lastPageRef = useRef("/");
   const [mode, setMode] = useState<Mode>("focus");
   const [focusMinutes, setFocusMinutes] = useState("25");
   const [breakMinutes, setBreakMinutes] = useState("5");
@@ -106,6 +113,30 @@ export default function PomodoroTimer({ avatar }: { avatar?: Avatar }) {
   const progress = totalSeconds > 0 ? (totalSeconds - timeLeft) / totalSeconds : 0;
   const minutes = Math.floor(timeLeft / 60).toString().padStart(2, "0");
   const seconds = (timeLeft % 60).toString().padStart(2, "0");
+
+  // something worth keeping on screen: a started or paused session, music, or an unread "time is over"
+  const active = running || timeLeft !== totalSeconds || lofiPlaying || youtubeVideo !== null || phaseNotice !== "";
+
+  useEffect(() => {
+    if (mini) lastPageRef.current = path;
+  }, [mini, path]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "i" || event.ctrlKey || event.metaKey || event.altKey || event.repeat || !active) return;
+      // never steal the letter from someone typing, or act behind an open dialog
+      if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable], [popover]")) return;
+      router.push(mini ? "/pomodoro" : lastPageRef.current);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active, mini, router]);
+
+  function closeMiniPlayer() {
+    chooseMode(mode);
+    stopLofi();
+    setYoutubeVideo(null);
+  }
 
   function chooseMode(nextMode: Mode) {
     setRunning(false);
@@ -211,9 +242,16 @@ export default function PomodoroTimer({ avatar }: { avatar?: Avatar }) {
     }
   }
 
+  if (mini && !active) return null;
+
+  // The mini player only restyles these elements: moving or remounting the iframe would restart the video.
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-      <section className="panel">
+    <div
+      className={mini ? "pomo-mini panel fixed right-3 bottom-3 z-30 w-[min(360px,calc(100vw-24px))]" : "grid gap-6 lg:grid-cols-[1.05fr_0.95fr]"}
+      role={mini ? "region" : undefined}
+      aria-label={mini ? "Pomodoro mini player" : undefined}
+    >
+      <section className={mini ? "hidden" : "panel"}>
         <div className="panel-head mint">
           <span>{mode === "focus" ? "Focus time" : "Break time"}</span>
           <span className="muted">{running ? "Running" : "Ready"}</span>
@@ -258,6 +296,11 @@ export default function PomodoroTimer({ avatar }: { avatar?: Avatar }) {
               )}
               <button type="button" className="btn-ghost" onClick={() => chooseMode(mode)}>Restart</button>
             </div>
+            {active && (
+              <button type="button" className="btn-sec" onClick={() => router.push(lastPageRef.current)} aria-keyshortcuts="i">
+                Minimize (I)
+              </button>
+            )}
           </div>
         </div>
 
@@ -301,12 +344,12 @@ export default function PomodoroTimer({ avatar }: { avatar?: Avatar }) {
         {phaseNotice && <p className="dialog mt-4 mb-0" role="status">{phaseNotice}</p>}
       </section>
 
-      <section className="panel">
-        <div className="panel-head">
+      <section className={mini ? (youtubeVideo ? "mb-3" : "hidden") : "panel"}>
+        <div className={mini ? "hidden" : "panel-head"}>
           <span>Study corner</span>
           <span>LO-FI STUDY</span>
         </div>
-        <div className="relative isolate h-[270px] overflow-hidden border-4 border-[var(--ink)] bg-[var(--violet-light)] sm:h-[310px]">
+        <div className={`relative isolate overflow-hidden border-4 border-[var(--ink)] bg-[var(--violet-light)] ${mini ? "h-[208px]" : "h-[270px] sm:h-[310px]"}`}>
           {youtubeVideo ? (
             <iframe
               className="absolute inset-0 h-full w-full"
@@ -356,7 +399,7 @@ export default function PomodoroTimer({ avatar }: { avatar?: Avatar }) {
             </>
           )}
         </div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div className={mini ? "hidden" : "mt-4 flex flex-wrap items-center justify-between gap-3"}>
           <div>
             <h2 className="card-title mb-0">Quiet lo-fi music</h2>
             <p className="muted m-0 text-sm">{youtubeVideo ? "Playing from YouTube" : "Play browser-generated lo-fi or paste a YouTube video URL"}</p>
@@ -365,7 +408,7 @@ export default function PomodoroTimer({ avatar }: { avatar?: Avatar }) {
             {lofiPlaying || youtubeVideo ? "Stop music" : youtubeUrl.trim() ? "Play YouTube" : "Play music"}
           </button>
         </div>
-        <label className="mt-4 block">
+        <label className={mini ? "hidden" : "mt-4 block"}>
           <span className="label">YouTube URL (optional)</span>
           <input
             className="input"
@@ -376,9 +419,24 @@ export default function PomodoroTimer({ avatar }: { avatar?: Avatar }) {
             aria-describedby="youtube-audio-help"
           />
         </label>
-        <p id="youtube-audio-help" className="muted mb-0 mt-2 text-sm">The YouTube player appears here while your video plays.</p>
+        <p id="youtube-audio-help" className={mini ? "hidden" : "muted mb-0 mt-2 text-sm"}>The YouTube player appears here while your video plays.</p>
         {audioError && <p className="mt-2 mb-0 text-sm text-rose" role="alert">{audioError}</p>}
       </section>
+
+      {mini && (
+        <div className="grid gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-3">
+            <span className="text-3xl tabular-nums" role="timer" aria-live="off">{minutes}:{seconds}</span>
+            <span className="muted">{mode === "focus" ? "Focus" : "Break"} · {running ? "Running" : "Paused"}</span>
+          </div>
+          {phaseNotice && <p className="m-0" role="status">{phaseNotice}</p>}
+          <div className="flex flex-wrap justify-between gap-2">
+            <button type="button" className="btn" onClick={running ? pauseTimer : startTimer}>{running ? "Pause" : "Start"}</button>
+            <button type="button" className="btn-sec" onClick={() => router.push("/pomodoro")} aria-keyshortcuts="i">Open</button>
+            <button type="button" className="btn-ghost" onClick={closeMiniPlayer} title="Stops the timer and music">Close</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
