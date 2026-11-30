@@ -24,6 +24,20 @@ function durationInSeconds(mode: Mode, focusMinutes: string, breakMinutes: strin
   return minutesFromInput(value, mode) * 60;
 }
 
+function youtubeVideoId(value: string) {
+  try {
+    const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+    if (url.protocol !== "https:" || !["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"].includes(url.hostname)) return null;
+
+    const id = url.hostname === "youtu.be"
+      ? url.pathname.slice(1).split("/")[0]
+      : url.searchParams.get("v") ?? url.pathname.match(/^\/(?:embed|shorts)\/([^/]+)/)?.[1];
+    return id && /^[\w-]{11}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
 function playLofiChord(context: AudioContext, output: GainNode, chordIndex: number) {
   const now = context.currentTime;
   const notes = LOFI_CHORDS[chordIndex % LOFI_CHORDS.length];
@@ -50,6 +64,8 @@ export default function PomodoroTimer({ avatar }: { avatar?: Avatar }) {
   const [breakMinutes, setBreakMinutes] = useState("5");
   const [timeLeft, setTimeLeft] = useState(25 * 60);
   const [running, setRunning] = useState(false);
+  const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [youtubeVideo, setYoutubeVideo] = useState<string | null>(null);
   const [lofiPlaying, setLofiPlaying] = useState(false);
   const [audioError, setAudioError] = useState("");
   const [phaseNotice, setPhaseNotice] = useState("");
@@ -126,15 +142,40 @@ export default function PomodoroTimer({ avatar }: { avatar?: Avatar }) {
     setRunning(false);
   }
 
+  function stopLofi() {
+    if (audioIntervalRef.current !== null) window.clearInterval(audioIntervalRef.current);
+    audioIntervalRef.current = null;
+    const context = audioContextRef.current;
+    audioContextRef.current = null;
+    if (context && context.state !== "closed") {
+      void context.close().catch((error) => {
+        console.error("Could not stop lo-fi audio", error);
+        setAudioError("Couldn't stop the lo-fi music. Check your browser's audio settings.");
+      });
+    }
+    setLofiPlaying(false);
+  }
+
   async function toggleLofi() {
     setAudioError("");
+    if (youtubeVideo) {
+      setYoutubeVideo(null);
+      return;
+    }
+
+    if (youtubeUrl.trim()) {
+      const videoId = youtubeVideoId(youtubeUrl.trim());
+      if (!videoId) {
+        setAudioError("Enter a valid YouTube video URL.");
+        return;
+      }
+      stopLofi();
+      setYoutubeVideo(videoId);
+      return;
+    }
+
     if (audioContextRef.current) {
-      if (audioIntervalRef.current !== null) window.clearInterval(audioIntervalRef.current);
-      audioIntervalRef.current = null;
-      const context = audioContextRef.current;
-      audioContextRef.current = null;
-      if (context.state !== "closed") await context.close();
-      setLofiPlaying(false);
+      stopLofi();
       return;
     }
 
@@ -266,52 +307,76 @@ export default function PomodoroTimer({ avatar }: { avatar?: Avatar }) {
           <span className="muted">LO-FI STUDY</span>
         </div>
         <div className="relative isolate h-[270px] overflow-hidden border-4 border-[var(--ink)] bg-[var(--violet-light)] sm:h-[310px]">
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,#e6e1ec_0%,#f0f9e8_100%)]" />
-          <div className="absolute left-1/2 top-5 h-24 w-36 -translate-x-1/2 border-4 border-[var(--ink)] bg-[var(--violet)] sm:top-7 sm:h-28 sm:w-44">
-            <div className="absolute inset-2 border-2 border-[var(--violet-dark)] bg-[var(--violet-light)]">
-              <span className="absolute left-5 top-4 h-2 w-2 bg-[var(--butter)]" />
-              <span className="absolute right-6 top-8 h-2 w-2 bg-[var(--white)]" />
-              <span className="absolute bottom-3 left-10 h-2 w-2 bg-[var(--white)]" />
-            </div>
-            <span className="absolute -bottom-4 left-1/2 h-4 w-8 -translate-x-1/2 bg-[var(--ink)]" />
-          </div>
-          <div className="absolute bottom-[90px] left-1/2 z-0 h-3 w-28 -translate-x-1/2 border-2 border-[var(--ink)] bg-[var(--violet-dark)]" />
-          <div className="absolute left-1/2 top-[54px] -translate-x-1/2 sm:top-[74px]">
-            <div className="absolute -z-10 left-1/2 top-[72px] h-28 w-32 -translate-x-1/2 border-x-[10px] border-t-[10px] border-[var(--violet-dark)] bg-[var(--violet)]" />
-            <Hero avatar={avatar} scale={2} bob={running} />
-          </div>
-          <div className="absolute inset-x-0 bottom-0 h-[88px] border-t-8 border-[var(--ink)] bg-[var(--peach)]">
-            <div className="absolute left-[calc(50%-62px)] top-3 flex items-center">
-              <span className="h-2 w-8 bg-[var(--violet-dark)]" />
-              <span className="h-2 w-3 bg-[var(--peach-dark)]" />
-            </div>
-            <div className="absolute left-[calc(50%+21px)] top-3 flex items-center">
-              <span className="h-2 w-3 bg-[var(--peach-dark)]" />
-              <span className="h-2 w-8 bg-[var(--violet-dark)]" />
-            </div>
-            <div className="absolute left-[12%] top-3 h-2 w-12 bg-[var(--peach-dark)] sm:left-[18%] sm:w-16" />
-            <div className="absolute right-[12%] top-2 h-5 w-10 border-2 border-[var(--ink)] bg-[var(--mint)] sm:right-[18%] sm:w-14">
-              <span className="absolute bottom-full left-2 h-5 w-1 bg-[var(--mint-dark)]" />
-              <span className="absolute bottom-full left-1 top-[-18px] h-3 w-3 bg-[var(--mint-dark)]" />
-              <span className="absolute bottom-full right-2 top-[-18px] h-3 w-3 bg-[var(--mint-dark)]" />
-            </div>
-            <div className="absolute left-1/2 top-2 h-8 w-20 -translate-x-1/2 border-2 border-[var(--ink)] bg-[var(--violet-dark)] sm:w-24">
-              <div className="absolute inset-x-2 top-1 h-1 border-t border-dashed border-[var(--white)]" />
-              <div className="absolute inset-x-2 top-4 flex justify-between">
-                {Array.from({ length: 5 }, (_, index) => <i key={index} className="h-1 w-2 bg-[var(--white)]" />)}
+          {youtubeVideo ? (
+            <iframe
+              className="absolute inset-0 h-full w-full"
+              src={`https://www.youtube-nocookie.com/embed/${youtubeVideo}?autoplay=1&rel=0`}
+              title="YouTube music player"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowFullScreen
+            />
+          ) : (
+            <>
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,#e6e1ec_0%,#f0f9e8_100%)]" />
+              <div className="absolute left-1/2 top-5 h-24 w-36 -translate-x-1/2 border-4 border-[var(--ink)] bg-[var(--violet)] sm:top-7 sm:h-28 sm:w-44">
+                <div className="absolute inset-2 border-2 border-[var(--violet-dark)] bg-[var(--violet-light)]">
+                  <span className="absolute left-5 top-4 h-2 w-2 bg-[var(--butter)]" />
+                  <span className="absolute right-6 top-8 h-2 w-2 bg-[var(--white)]" />
+                  <span className="absolute bottom-3 left-10 h-2 w-2 bg-[var(--white)]" />
+                </div>
+                <span className="absolute -bottom-4 left-1/2 h-4 w-8 -translate-x-1/2 bg-[var(--ink)]" />
               </div>
-            </div>
-          </div>
+              <div className="absolute bottom-[90px] left-1/2 z-0 h-3 w-28 -translate-x-1/2 border-2 border-[var(--ink)] bg-[var(--violet-dark)]" />
+              <div className="absolute left-1/2 top-[54px] -translate-x-1/2 sm:top-[74px]">
+                <div className="absolute -z-10 left-1/2 top-[72px] h-28 w-32 -translate-x-1/2 border-x-[10px] border-t-[10px] border-[var(--violet-dark)] bg-[var(--violet)]" />
+                <Hero avatar={avatar} scale={2} bob={running} />
+              </div>
+              <div className="absolute inset-x-0 bottom-0 h-[88px] border-t-8 border-[var(--ink)] bg-[var(--peach)]">
+                <div className="absolute left-[calc(50%-62px)] top-3 flex items-center">
+                  <span className="h-2 w-8 bg-[var(--violet-dark)]" />
+                  <span className="h-2 w-3 bg-[var(--peach-dark)]" />
+                </div>
+                <div className="absolute left-[calc(50%+21px)] top-3 flex items-center">
+                  <span className="h-2 w-3 bg-[var(--peach-dark)]" />
+                  <span className="h-2 w-8 bg-[var(--violet-dark)]" />
+                </div>
+                <div className="absolute left-[12%] top-3 h-2 w-12 bg-[var(--peach-dark)] sm:left-[18%] sm:w-16" />
+                <div className="absolute right-[12%] top-2 h-5 w-10 border-2 border-[var(--ink)] bg-[var(--mint)] sm:right-[18%] sm:w-14">
+                  <span className="absolute bottom-full left-2 h-5 w-1 bg-[var(--mint-dark)]" />
+                  <span className="absolute bottom-full left-1 top-[-18px] h-3 w-3 bg-[var(--mint-dark)]" />
+                  <span className="absolute bottom-full right-2 top-[-18px] h-3 w-3 bg-[var(--mint-dark)]" />
+                </div>
+                <div className="absolute left-1/2 top-2 h-8 w-20 -translate-x-1/2 border-2 border-[var(--ink)] bg-[var(--violet-dark)] sm:w-24">
+                  <div className="absolute inset-x-2 top-1 h-1 border-t border-dashed border-[var(--white)]" />
+                  <div className="absolute inset-x-2 top-4 flex justify-between">
+                    {Array.from({ length: 5 }, (_, index) => <i key={index} className="h-1 w-2 bg-[var(--white)]" />)}
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="card-title mb-0">Quiet lo-fi music</h2>
-            <p className="muted m-0 text-sm">Soft music made in your browser, nothing to download</p>
+            <p className="muted m-0 text-sm">{youtubeVideo ? "Playing from YouTube" : "Play browser-generated lo-fi or paste a YouTube video URL"}</p>
           </div>
-          <button type="button" className={lofiPlaying ? "btn-sec" : "btn"} onClick={toggleLofi} aria-pressed={lofiPlaying}>
-            {lofiPlaying ? "Stop music" : "Play music"}
+          <button type="button" className={lofiPlaying || youtubeVideo ? "btn-sec" : "btn"} onClick={toggleLofi} aria-pressed={lofiPlaying || youtubeVideo !== null}>
+            {lofiPlaying || youtubeVideo ? "Stop music" : youtubeUrl.trim() ? "Play YouTube" : "Play music"}
           </button>
         </div>
+        <label className="mt-4 block">
+          <span className="label">YouTube URL (optional)</span>
+          <input
+            className="input"
+            type="url"
+            placeholder="https://www.youtube.com/watch?v=..."
+            value={youtubeUrl}
+            onChange={(event) => setYoutubeUrl(event.target.value)}
+            aria-describedby="youtube-audio-help"
+          />
+        </label>
+        <p id="youtube-audio-help" className="muted mb-0 mt-2 text-sm">The YouTube player appears here while your video plays.</p>
         {audioError && <p className="mt-2 mb-0 text-sm text-rose" role="alert">{audioError}</p>}
       </section>
     </div>
