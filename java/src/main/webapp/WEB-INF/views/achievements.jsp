@@ -1,6 +1,6 @@
 <%-- Achievements: unlocked count, then one ladder per condition joined by a pellet trail. --%>
 <%@ include file="/WEB-INF/views/_top.jspf" %>
-<ui:pageTitle title="Achievement" sub="Each achievement can be earned once." />
+<ui:pageTitle title="Achievements" sub="Each achievement can be earned once." />
 
 <div class="hud mb-10 flex flex-wrap items-center gap-x-8 gap-y-3">
   ${sg:icon('medal', 4, '')}
@@ -11,7 +11,7 @@
   </div>
 </div>
 
-<div class="grid grid-cols-1 items-start gap-8 md:grid-cols-2">
+<div class="grid grid-cols-1 items-start gap-8 xl:grid-cols-2">
   <c:forEach var="l" items="${ladders}">
     <section class="panel">
       <div class="panel-head">
@@ -26,7 +26,7 @@
             <span class="slot ${on ? '' : 'locked'}">${on ? sg:icon('medal', 3, '') : sg:icon('lock', 3, 'gray')}</span>
             <div class="min-w-0">
               <div class="flex flex-wrap items-baseline justify-between gap-x-3">
-                <h3 class="m-0 text-base font-normal ${on ? '' : 'text-ink-2'}"><c:out value="${a.name}" /></h3>
+                <h3 class="item-title m-0 ${on ? '' : 'text-ink-2'}"><c:out value="${a.name}" /></h3>
                 <span class="badge ${on ? 'badge-violet' : 'badge-vl'}">+${a.xpReward} XP</span>
               </div>
               <p class="muted m-0"><c:out value="${a.description}" /></p>

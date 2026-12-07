@@ -4,18 +4,20 @@
 
 <%-- ---------- player HUD: the one dark block on the page ---------- --%>
 <section class="hud mb-10 grid grid-cols-1 items-end gap-x-10 gap-y-5 sm:grid-cols-[auto_minmax(0,1fr)]" aria-label="Player">
-  <div class="justify-self-center sm:justify-self-start">${sg:hero(2, true)}</div>
+  <div class="justify-self-center sm:justify-self-start">${sg:hero(user.avatar, 2, true)}</div>
   <div class="min-w-0">
     <div class="flex flex-wrap items-baseline justify-between gap-x-6">
       <h1 class="m-0 truncate text-3xl font-normal"><c:out value="${user.username}" /></h1>
       <span class="muted">Player No.${sg:pad3(user.id)}</span>
     </div>
-    <dl class="mt-4 mb-5 grid grid-cols-2 gap-x-8 gap-y-3 md:grid-cols-4">
+    <dl class="mt-4 mb-5 grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-3">
       <div class="min-w-0"><dt class="muted">Level</dt><dd class="m-0 flex min-h-[44px] items-center text-xl">${user.levelId}</dd></div>
       <div class="min-w-0"><dt class="muted">Rank</dt><dd class="m-0 flex min-h-[44px] items-center text-xl">${sg:rank(user.rank, false)}</dd></div>
       <div class="min-w-0"><dt class="muted">Total XP</dt><dd class="m-0 flex min-h-[44px] items-center text-xl">${sg:num(user.totalXp)}</dd></div>
       <div class="min-w-0"><dt class="muted">Streak</dt>
-        <dd class="m-0 flex min-h-[44px] items-center text-xl"><span class="flex items-center gap-3">${sg:icon('flame', 3, '')}${user.streak} days</span></dd></div>
+        <dd class="m-0 flex min-h-[44px] items-center text-xl"><span class="flex items-center gap-2 whitespace-nowrap">${sg:icon('flame', 2, '')}${user.streak} <span class="font-sans text-base">days</span></span></dd></div>
+      <div class="min-w-0"><dt class="muted">Coins</dt>
+        <dd class="m-0 flex min-h-[44px] items-center text-xl"><a href="${ctx}/character" class="flex items-center gap-3 text-[var(--white)] no-underline">${sg:coin(2)}${sg:num(user.coins)}</a></dd></div>
     </dl>
     <div class="flex flex-wrap justify-between gap-x-4">
       <span>Level ${user.levelId} → ${empty nextLevel ? 'MAX' : nextLevel.id}</span>
@@ -60,6 +62,7 @@
         <h2 class="m-0 text-base font-normal">XP, last 14 days</h2>
         <span class="muted">up to ${cap} a day</span>
       </div>
+      <c:if test="${noXp}"><p class="muted m-0">No XP in the last 14 days. Finish a task to start.</p></c:if>
       <div class="flex items-end gap-[6px]" style="height: 160px">
         <c:forEach var="d" items="${chart}">
           <div class="flex h-full flex-1 items-end" title="${d.key}: ${d.xp} XP">
@@ -126,7 +129,7 @@
     <section class="panel order-5 lg:order-none">
       <div class="panel-head mint"><h2 class="m-0 text-base font-normal">XP history</h2></div>
       <c:if test="${empty recent}"><p class="muted m-0">No XP yet.</p></c:if>
-      <ul class="m-0 grid list-none gap-1 p-0">
+      <ul class="m-0 grid list-none grid-cols-1 gap-1 p-0">
         <c:forEach var="l" items="${recent}">
           <li class="flex items-baseline gap-3">
             <span class="min-w-0 flex-1 truncate">${l.source.label}</span>

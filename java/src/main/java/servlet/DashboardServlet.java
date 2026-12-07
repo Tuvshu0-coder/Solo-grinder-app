@@ -93,6 +93,7 @@ public class DashboardServlet extends BaseServlet {
             for (XpLog l : xp.findSince(user.getId(), MnTime.dayStart(fromDay))) {
                 perDay.merge(MnTime.dayKey(l.getCreatedAt()), l.getXpAmount(), Integer::sum);
             }
+            req.setAttribute("noXp", perDay.values().stream().allMatch(v -> v == 0));
             int maxDay = Math.max(Rules.DAILY_XP_CAP / 2, perDay.values().stream().mapToInt(Integer::intValue).max().orElse(0));
             List<ChartDay> chart = new ArrayList<>();
             for (int i = 0; i < 14; i++) {

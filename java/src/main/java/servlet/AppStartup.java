@@ -12,6 +12,9 @@ public class AppStartup implements ServletContextListener {
 
     @Override
     public void contextInitialized(ServletContextEvent event) {
+        // ?v=... on the CSS and JS links changes on every start, so browsers fetch the new files
+        // instead of showing an old cached copy.
+        event.getServletContext().setAttribute("v", Long.toString(System.currentTimeMillis(), 36));
         try {
             DbSetup.ensure();
         } catch (Exception e) {

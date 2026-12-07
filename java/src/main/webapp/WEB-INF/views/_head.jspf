@@ -15,5 +15,5 @@
 <title>Solo Grinding</title>
 <meta name="description" content="Turn your coursework into a game">
 <link rel="icon" href="${ctx}/favicon.ico">
-<link rel="stylesheet" href="${ctx}/css/app.css">
+<link rel="stylesheet" href="${ctx}/css/app.css?v=${applicationScope.v}">
 </head>

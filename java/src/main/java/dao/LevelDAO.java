@@ -40,13 +40,13 @@ public class LevelDAO extends BaseDAO {
 
     /** Insert a new level, or change an existing one. */
     public void save(int id, int minXp, String rank) throws SQLException {
-        update("INSERT INTO Level (id, minXp, rank) VALUES (?, ?, ?) "
-                + "ON CONFLICT(id) DO UPDATE SET minXp = excluded.minXp, rank = excluded.rank", id, minXp, rank);
+        update("INSERT INTO Level (id, minXp, `rank`) VALUES (?, ?, ?) AS fresh "
+                + "ON DUPLICATE KEY UPDATE minXp = fresh.minXp, `rank` = fresh.`rank`", id, minXp, rank);
     }
 
     /** Seed only: adds the level unless it already exists. */
     public void insertIfMissing(int id, int minXp, String rank) throws SQLException {
-        update("INSERT OR IGNORE INTO Level (id, minXp, rank) VALUES (?, ?, ?)", id, minXp, rank);
+        update("INSERT INTO Level (id, minXp, `rank`) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE id = id", id, minXp, rank);
     }
 
     private static Level map(ResultSet rs) throws SQLException {

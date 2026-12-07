@@ -134,9 +134,9 @@
       </section>
 
       <%-- ---------- invite + leave ---------- --%>
-      <section class="panel grid gap-4">
+      <section class="panel grid grid-cols-1 gap-4">
         <div class="panel-head mint"><h2 class="m-0 text-base font-normal">Invite code</h2></div>
-        <div class="dialog select-all text-center text-3xl tracking-[0.15em]">${guild.inviteCode}</div>
+        <div class="dialog select-all break-all text-center text-xl tracking-[0.1em]">${guild.inviteCode}</div>
         <p class="muted m-0">Send this code to friends so they can join.</p>
         <div class="dash-sep pt-4">
           <ui:dialog id="leave-guild" label="Leave guild" btn="btn-danger" title="Leave this guild?">

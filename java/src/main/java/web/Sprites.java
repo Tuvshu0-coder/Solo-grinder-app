@@ -18,7 +18,13 @@ final class Sprites {
           .append(" viewBox=\"0 0 ").append(w).append(' ').append(h).append("\" shape-rendering=\"crispEdges\"");
         if (!style.isEmpty()) sb.append(" style=\"").append(style).append('"');
         sb.append(title == null ? " aria-hidden=\"true\">" : " role=\"img\" aria-label=\"" + title + "\">");
-        for (int y = 0; y < h; y++) {
+        rects(sb, rows, palette);
+        return sb.append("</svg>").toString();
+    }
+
+    /** Appends one <rect> per run of same-coloured pixels. */
+    static void rects(StringBuilder sb, String[] rows, Map<Character, String> palette) {
+        for (int y = 0; y < rows.length; y++) {
             String row = rows[y];
             int x = 0;
             while (x < row.length()) {
@@ -34,6 +40,5 @@ final class Sprites {
                 x += n;
             }
         }
-        return sb.append("</svg>").toString();
     }
 }

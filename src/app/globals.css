@@ -223,11 +223,11 @@ svg.sprite { display: inline-block; vertical-align: middle; image-rendering: pix
   .rule { height: 4px; margin: 4px 0 18px; background: repeating-linear-gradient(90deg, var(--gray) 0 4px, transparent 4px 12px); }
   .muted { color: var(--ink-2); }
 
-  /* big text (33px and up, plus the brand and rank badges) uses Super Mario 256; Frick fills symbols it lacks */
-  .section-title, .brand, .rank, .text-xl, .text-2xl, .text-3xl { font-family: var(--font-title), var(--font-text), var(--font-pixel), monospace; }
+  /* big text (33px and up, plus rank badges) uses Super Mario 256; Frick fills symbols it lacks */
+  .section-title, .rank, .text-xl, .text-2xl, .text-3xl { font-family: var(--font-title), var(--font-text), var(--font-pixel), monospace; }
 
   /* ---------- shell & sidebar (a game menu screen: ink panel, ▶ cursor on the current page) ---------- */
-  .shell { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
+  .shell { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 100vh; }
   .side {
     position: sticky; top: 0; z-index: 2; height: 100vh; overflow-y: auto;
     display: flex; flex-direction: column; gap: 22px; padding: 22px 16px;
@@ -240,8 +240,9 @@ svg.sprite { display: inline-block; vertical-align: middle; image-rendering: pix
   }
   .side :focus-visible { outline-color: var(--white); }
   .side .tab:focus-visible { outline-offset: -4px; } /* the notch clip-path would cut an outside outline */
-  .brand { color: var(--white); text-decoration: none; white-space: nowrap; font-size: 33px; line-height: 44px; }
-  .brand b { display: block; color: var(--gray); font-weight: normal; }
+  /* the logo is wider than the sidebar's text so it reads bigger than any page heading */
+  .logo { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+  .logo-big { max-width: 420px; margin: 16px auto 0; }
   .side-nav { display: flex; flex-direction: column; gap: 4px; }
   .tab { display: flex; align-items: center; gap: 10px; padding: 6px 10px; color: var(--gray); text-decoration: none; white-space: nowrap; }
   .tab .sprite { visibility: hidden; }
@@ -326,8 +327,7 @@ svg.sprite { display: inline-block; vertical-align: middle; image-rendering: pix
   .shell { grid-template-columns: minmax(0, 1fr); }
   .side { position: relative; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 16px 18px; }
   .side::after { top: auto; left: 0; right: 0; bottom: 6px; width: auto; height: 4px; background: repeating-linear-gradient(90deg, var(--violet) 0 4px, transparent 4px 16px); }
-  .brand { font-size: 22px; line-height: 33px; }
-  .brand b { display: inline; }
+  .side .logo { width: 136px; }
   .side-foot { margin: 0 0 0 auto; flex-direction: row; align-items: center; gap: 12px; }
   .side-sub { display: inline; margin-left: 8px; }
   .side-nav { order: 3; width: 100%; min-width: 0; flex-direction: row; overflow-x: auto; }
