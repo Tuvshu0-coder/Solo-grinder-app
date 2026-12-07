@@ -1,4 +1,4 @@
-// Pomodoro timer + lo-fi music. Runs only in the browser (the server just sends the page).
+// Pomodoro timer + lo-fi music (or a YouTube video). Runs only in the browser (the server just sends the page).
 // The countdown uses an end time, not "minus one every second", so it stays right in background tabs.
 (function () {
   const root = document.getElementById("pomodoro");
@@ -20,6 +20,8 @@
     focusBtn: $('[data-mode="focus"]'), breakBtn: $('[data-mode="break"]'), settings: $("[data-settings]"),
     focusMin: $('[data-minutes="focus"]'), breakMin: $('[data-minutes="break"]'), notice: $("[data-notice]"),
     music: $("[data-music]"), audioError: $("[data-audio-error]"), hero: $("[data-hero] .hero > svg:last-child"),
+    musicSub: $("[data-music-sub]"), youtubeUrl: $("[data-youtube-url]"), player: $("[data-youtube-player]"),
+    scene: $("[data-scene]"),
   };
 
   let mode = "focus";
@@ -120,9 +122,45 @@
     render();
   });
 
-  // ---------- lo-fi music: soft chords made with the Web Audio API ----------
+  // ---------- music: soft lo-fi chords made with the Web Audio API, or a YouTube video ----------
   let audio = null;
   let chordTimer = null;
+  let youtubePlaying = false;
+
+  // Accepts youtube.com/watch?v=, youtu.be/, /embed/, /shorts/ and music.youtube.com links. Returns the 11-character id or null.
+  function youtubeVideoId(value) {
+    try {
+      const url = new URL(/^https?:\/\//i.test(value) ? value : "https://" + value);
+      const hosts = ["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"];
+      if (url.protocol !== "https:" || !hosts.includes(url.hostname)) return null;
+      let id;
+      if (url.hostname === "youtu.be") {
+        id = url.pathname.slice(1).split("/")[0];
+      } else {
+        const path = url.pathname.match(/^\/(?:embed|shorts)\/([^/]+)/);
+        id = url.searchParams.get("v") || (path && path[1]);
+      }
+      return id && /^[\w-]{11}$/.test(id) ? id : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function showYoutube(videoId) {
+    youtubePlaying = videoId !== null;
+    // youtube-nocookie.com: YouTube's privacy-enhanced embed; "about:blank" stops the video
+    el.player.src = videoId ? "https://www.youtube-nocookie.com/embed/" + videoId + "?autoplay=1&rel=0" : "about:blank";
+    el.player.hidden = !youtubePlaying;
+    el.scene.hidden = youtubePlaying;
+    el.musicSub.textContent = youtubePlaying ? "Playing from YouTube" : "Play browser-generated lo-fi or paste a YouTube video URL";
+  }
+
+  async function stopLofi() {
+    clearInterval(chordTimer);
+    const ctx = audio;
+    audio = null;
+    if (ctx && ctx.state !== "closed") await ctx.close();
+  }
 
   function playChord(context, output, index) {
     const now = context.currentTime;
@@ -142,8 +180,9 @@
     });
   }
 
-  function setMusic(on) {
-    el.music.textContent = on ? "Stop music" : "Play music";
+  function setMusic() {
+    const on = audio !== null || youtubePlaying;
+    el.music.textContent = on ? "Stop music" : el.youtubeUrl.value.trim() ? "Play YouTube" : "Play music";
     el.music.className = on ? "btn-sec" : "btn";
     el.music.setAttribute("aria-pressed", String(on));
   }
@@ -155,12 +194,26 @@
 
   el.music.addEventListener("click", async () => {
     audioError("");
+    if (youtubePlaying) {
+      showYoutube(null);
+      setMusic();
+      return;
+    }
+    const link = el.youtubeUrl.value.trim();
+    if (link) {
+      const videoId = youtubeVideoId(link);
+      if (!videoId) {
+        audioError("Enter a valid YouTube video URL.");
+        return;
+      }
+      await stopLofi();
+      showYoutube(videoId);
+      setMusic();
+      return;
+    }
     if (audio) {
-      clearInterval(chordTimer);
-      const ctx = audio;
-      audio = null;
-      if (ctx.state !== "closed") await ctx.close();
-      setMusic(false);
+      await stopLofi();
+      setMusic();
       return;
     }
     if (!window.AudioContext) {
@@ -182,13 +235,15 @@
       let i = 0;
       playChord(ctx, volume, i);
       chordTimer = setInterval(() => playChord(ctx, volume, ++i), 4000);
-      setMusic(true);
+      setMusic();
     } catch (err) {
       console.error("Could not start lo-fi audio", err);
       if (ctx && ctx.state !== "closed") await ctx.close();
       audioError("Couldn't start the lo-fi music. Check your browser's audio settings.");
     }
   });
+
+  el.youtubeUrl.addEventListener("input", setMusic); // the button says "Play YouTube" once a link is typed
 
   render();
 })();

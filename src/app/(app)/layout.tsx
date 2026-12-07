@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { Nav } from "@/components/ui";
+import PomodoroTimer from "@/components/PomodoroTimer";
+import { normalizeAvatar } from "@/lib/avatar";
 
 export default async function StudentLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
@@ -21,7 +23,10 @@ export default async function StudentLayout({ children }: { children: React.Reac
           { href: "/guild", label: "Guild" },
         ]}
       />
-      <main className="mx-auto w-full max-w-[1240px] min-w-0 px-4 pt-8 pb-16 md:px-8">{children}</main>
+      <main className="mx-auto w-full max-w-[1240px] min-w-0 px-4 pt-8 pb-16 md:px-8">
+        {children}
+        <PomodoroTimer avatar={normalizeAvatar(user.avatar)} />
+      </main>
     </div>
   );
 }

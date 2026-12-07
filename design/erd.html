@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solo Grinding ERD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE work: a technical reference the team prints into its report
+   IDEA the game's own pixel UI cards, each table a slate-framed card with a coloured title strip
+   PICTURE the full ERD, crow's-foot links, User at the centre; click a table to light its links
+   COLOUR Solo Grinding palette: white #fcfbfe, ink #060b0c, slate #40514e, mint, butter, peach, gray
+   TYPE Pixelify Sans titles, Inter text, JetBrains Mono for column names
+   LAYOUT title + summary, group chips, diagram full width (scrolls sideways on phones), links table, notes, Mermaid */
+:root{color-scheme:light dark;--bg:light-dark(#fcfbfe,#0c1112);--card:light-dark(#ffffff,#151c1d);--ink:light-dark(#060b0c,#e8ecee);--mute:light-dark(#5d6a71,#97a3aa);--line:light-dark(#cbd4db,#2a3537);--slate:light-dark(#40514e,#8fb0a9);--tint:light-dark(#eef1f3,#1b2324);--hi:#c9636b}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1400px;margin:0 auto}
+h1{font:700 clamp(32px,5vw,48px)/1.05 "Pixelify Sans",Inter,sans-serif;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+h2{font:700 26px/1.1 "Pixelify Sans",Inter,sans-serif;margin:0 0 14px}
+.lead{max-width:68ch;margin:0;font-size:17px}
+.lead b{color:var(--slate)}
+.meta{color:var(--mute);font-size:14px;margin:10px 0 0}
+code{font:13px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
+.chips li{display:flex;align-items:center;gap:8px;font-size:14px;border:1px solid var(--line);background:var(--card);padding:4px 10px 4px 6px}
+.chips i{width:16px;height:16px;border:1px solid var(--ink);display:block}
+.hint{color:var(--mute);font-size:14px;margin:14px 0 8px}
+.scroll{overflow-x:auto}
+.diagram{border:1px solid var(--ink);box-shadow:4px 4px 0 var(--line);background:var(--card)}
+.diagram svg{display:block;width:100%;min-width:1060px;height:auto}
+svg text{font-family:"JetBrains Mono",monospace}
+.ent{cursor:pointer}
+.ent:focus{outline:none}
+.ent:focus-visible .frame{stroke:var(--hi);stroke-width:3}
+.rel{transition:opacity .15s}
+svg.focus .ent:not(.on){opacity:.28}
+svg.focus .rel:not(.on){opacity:.12}
+svg.focus .rel.on path{stroke:var(--hi);stroke-width:2.4}
+figcaption{color:var(--mute);font-size:14px;margin-top:10px}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 8px 6px}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr.on{background:var(--tint)}
+td.n{white-space:nowrap}
+.tag{display:inline-block;font-size:12px;padding:0 6px;border:1px solid var(--line);white-space:nowrap}
+.tag.c{border-color:var(--hi);color:var(--hi)}
+ul.notes{margin:0;padding-left:20px}
+ul.notes li{margin-bottom:10px}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.codebar h2{margin:0}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;background:#40514e;color:#fcfbfe;border:1px solid #060b0c;border-bottom-width:3px;cursor:pointer}
+button:active{border-bottom-width:1px;border-top-width:3px}
+button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+pre{overflow-x:auto;margin:0;background:var(--tint);border:1px solid var(--line);padding:16px;font:13px/1.5 "JetBrains Mono",monospace;max-height:420px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){.rel{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Solo Grinding өгөгдлийн сангийн ERD</h1>
+  <p class="lead"><b>13 хүснэгт, 13 холбоо.</b> Бүх зүйл <code>User</code>-ийн эргэн тойронд: 7 хүснэгт <code>userId</code>-аар шууд холбогдож, хэрэглэгчийг устгахад тэдгээрийн мөр хамт устна (CASCADE). Цорын ганц эсрэг чиглэлтэй холбоо нь <code>User.levelId → Level</code>.</p>
+  <p class="meta">Эх сурвалж: <code>prisma/schema.prisma</code> (SQLite). Тэмдэглэгээ: crow's foot.</p>
+  <ul class="chips" id="chips"></ul>
+</div></header>
+
+<main>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <p class="hint">Хүснэгт эсвэл доорх мөр дээр дарж холбоосыг нь тодруулна. Дахин дарвал буцна.</p>
+  <figure style="margin:0">
+    <div class="scroll diagram"><svg id="erd" viewBox="0 0 1390 910" role="img" aria-label="Solo Grinding-ийн 13 хүснэгтийн ERD: User төвд байрлаж Session, OwnedItem, Subject, XpLog, DailyQuest, UserAchievement, GuildMember хүснэгтүүд түүнд холбогдоно; Subject→Task, QuestTemplate→DailyQuest, Achievement→UserAchievement, Guild→GuildMember ба GuildQuest, Level→User."></svg></div>
+    <figcaption>Хүснэгт бүрийн толгойн өнгө нь бүлгийг заана. Бүх “олон” тал нь 0 байж болно; <code>GuildMember.userId</code> давтагдашгүй тул нэг хэрэглэгч хамгийн ихдээ нэг гильдэд байна.</figcaption>
+  </figure>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+  <div>
+    <h2>Холбоосууд</h2>
+    <table class="stack" id="rels"><thead><tr><th>Эх (1)</th><th>Хүү (олон)</th><th>Гадаад түлхүүр</th><th>Харьцаа</th><th>Устгахад</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div>
+    <h2>Анхаарах зүйлс</h2>
+    <ul class="notes">
+      <li><code>XpLog.sourceId</code> нь жинхэнэ FK биш, полиморф заалт: <code>source</code>-оос хамаарч <code>TASK → Task.id</code>, <code>QUEST → DailyQuest.id</code>, <code>ACHIEVEMENT → Achievement.id</code>, <code>GUILD_QUEST → GuildQuest.id</code>. Зураг дээр тасархай шугамаар.</li>
+      <li>Нийлмэл үндсэн түлхүүр: <code>OwnedItem(userId, itemId)</code>, <code>UserAchievement(userId, achievementId)</code>, <code>GuildMember(guildId, userId)</code>. Сүүлийн хоёр нь олон-олон холбоог задлах завсрын хүснэгт.</li>
+      <li><code>Level.id</code> нь түвшний дугаар өөрөө (autoincrement биш); <code>minXp = 20·L²</code>. <code>User → Level</code> нь RESTRICT: хэрэглэгчтэй түвшинг устгах боломжгүй.</li>
+      <li><code>OwnedItem.itemId</code> нь хүснэгт биш, <code>src/lib/avatar.ts</code>-ийн <code>"ангилал/түлхүүр"</code> мөр. Үнэгүй зүйл хадгалагдахгүй.</li>
+      <li>Давтагдашгүй: <code>User.username</code>, <code>Guild.inviteCode</code>, <code>GuildMember.userId</code>, <code>GuildQuest(guildId, weekStart)</code> — гильд бүрт долоо хоногт нэг даалгавар.</li>
+      <li>Огноо мөрүүд (<code>questDate</code>, <code>weekStart</code>, <code>lastActiveDate</code>) нь Монголын цагаар <code>YYYY-MM-DD</code>.</li>
+      <li>Java хувилбарын <code>java/src/main/resources/schema.sql</code>-д <code>User.avatar</code>, <code>User.coins</code> багана болон <code>OwnedItem</code> хүснэгт <b>байхгүй</b> — Prisma схемтэй зөрж байна.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="codebar"><h2>Mermaid код</h2><button id="copy" type="button">Хуулах</button></div>
+  <p class="hint" style="margin-top:0">README эсвэл тайланд GitHub, mermaid.live дээр шууд зурагдана.</p>
+  <pre id="mmd"></pre>
+</div></section>
+</main>
+
+<script>
+{
+const GR={
+  core:{c:'#40514e',t:'#fcfbfe',n:'Хэрэглэгч ба XP'},
+  study:{c:'#cbd4db',t:'#060b0c',n:'Хичээл ба даалгавар'},
+  quest:{c:'#f2cc6b',t:'#060b0c',n:'Өдрийн квест'},
+  reward:{c:'#ebb18c',t:'#060b0c',n:'Амжилт ба дэлгүүр'},
+  guild:{c:'#919ca3',t:'#060b0c',n:'Гильд'}
+};
+const F=(n,t,k='')=>({n,t,k});
+const E={
+  Level:{g:'core',x:300,y:40,f:[F('id','Int','PK'),F('minXp','Int'),F('rank','String')]},
+  Session:{g:'core',x:580,y:40,f:[F('id','String','PK'),F('userId','Int','FK'),F('expiresAt','DateTime')]},
+  OwnedItem:{g:'reward',x:860,y:40,f:[F('userId','Int','PK FK'),F('itemId','String','PK'),F('boughtAt','DateTime')]},
+  User:{g:'core',x:580,y:200,f:[F('id','Int','PK'),F('username','String','UQ'),F('password','String'),F('role','String'),F('levelId','Int','FK'),F('totalXp','Int'),F('streak','Int'),F('lastActiveDate','String?'),F('guildLeftAt','DateTime?'),F('isSuspended','Boolean'),F('createdAt','DateTime'),F('avatar','String?'),F('coins','Int')]},
+  Subject:{g:'study',x:300,y:330,f:[F('id','Int','PK'),F('userId','Int','FK'),F('name','String')]},
+  Task:{g:'study',x:20,y:300,f:[F('id','Int','PK'),F('subjectId','Int','FK'),F('title','String'),F('type','String'),F('deadline','DateTime'),F('createdAt','DateTime'),F('completedAt','DateTime?'),F('status','String'),F('multiplier','Float?'),F('xpEarned','Int'),F('deadlineEdited','Boolean')]},
+  DailyQuest:{g:'quest',x:860,y:200,f:[F('id','Int','PK'),F('userId','Int','FK'),F('templateId','Int','FK'),F('questDate','String'),F('progress','Int'),F('isCompleted','Boolean')]},
+  QuestTemplate:{g:'quest',x:1140,y:200,f:[F('id','Int','PK'),F('title','String'),F('goalType','String'),F('taskType','String?'),F('targetValue','Int'),F('xpReward','Int'),F('isActive','Boolean')]},
+  UserAchievement:{g:'reward',x:860,y:410,f:[F('userId','Int','PK FK'),F('achievementId','Int','PK FK'),F('unlockedAt','DateTime')]},
+  Achievement:{g:'reward',x:1140,y:410,f:[F('id','Int','PK'),F('name','String'),F('description','String'),F('conditionType','String'),F('threshold','Int'),F('xpReward','Int')]},
+  XpLog:{g:'core',x:860,y:640,f:[F('id','Int','PK'),F('userId','Int','FK'),F('source','String'),F('sourceId','Int?'),F('xpAmount','Int'),F('createdAt','DateTime')]},
+  GuildMember:{g:'guild',x:580,y:640,f:[F('guildId','Int','PK FK'),F('userId','Int','PK FK UQ'),F('role','String'),F('joinedAt','DateTime')]},
+  Guild:{g:'guild',x:300,y:640,f:[F('id','Int','PK'),F('name','String'),F('inviteCode','String','UQ'),F('createdAt','DateTime')]},
+  GuildQuest:{g:'guild',x:20,y:640,f:[F('id','Int','PK'),F('guildId','Int','FK'),F('title','String'),F('goalType','String'),F('taskType','String?'),F('targetValue','Int'),F('progress','Int'),F('weekStart','String'),F('isCompleted','Boolean')]}
+};
+const W=230,HH=32,RH=22;
+const R=[
+  {a:'Level',b:'User',k:'levelId',m:'one',d:'RESTRICT',p:[[530,93],[555,93],[555,230],[580,230]]},
+  {a:'User',b:'Session',k:'userId',p:[[695,200],[695,146]]},
+  {a:'User',b:'OwnedItem',k:'userId',p:[[810,220],[835,220],[835,93],[860,93]]},
+  {a:'User',b:'Subject',k:'userId',p:[[580,383],[530,383]]},
+  {a:'Subject',b:'Task',k:'subjectId',p:[[300,383],[250,383]]},
+  {a:'User',b:'DailyQuest',k:'userId',p:[[810,250],[860,250]]},
+  {a:'QuestTemplate',b:'DailyQuest',k:'templateId',p:[[1140,300],[1090,300]]},
+  {a:'User',b:'UserAchievement',k:'userId',p:[[810,460],[860,460]]},
+  {a:'Achievement',b:'UserAchievement',k:'achievementId',p:[[1140,470],[1090,470]]},
+  {a:'User',b:'XpLog',k:'userId',p:[[810,505],[835,505],[835,700],[860,700]]},
+  {a:'User',b:'GuildMember',k:'userId',e:'one0',p:[[695,526],[695,640]]},
+  {a:'Guild',b:'GuildMember',k:'guildId',p:[[530,700],[580,700]]},
+  {a:'Guild',b:'GuildQuest',k:'guildId',p:[[300,720],[250,720]]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const card=(nm)=>{
+  const e=E[nm],g=GR[e.g],h=HH+e.f.length*RH+8;
+  let s=`<g class="ent" data-e="${nm}" tabindex="0" role="button" aria-label="${nm} хүснэгт"><rect x="${e.x+4}" y="${e.y+4}" width="${W}" height="${h}" fill="var(--line)"/><rect class="frame" x="${e.x}" y="${e.y}" width="${W}" height="${h}" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><rect x="${e.x+.75}" y="${e.y+.75}" width="${W-1.5}" height="${HH}" fill="${g.c}"/><line x1="${e.x}" x2="${e.x+W}" y1="${e.y+HH+.75}" y2="${e.y+HH+.75}" stroke="var(--ink)" stroke-width="1.5"/><text x="${e.x+12}" y="${e.y+22}" fill="${g.t}" style="font:700 16px 'Pixelify Sans',sans-serif">${nm}</text>`;
+  e.f.forEach((f,i)=>{
+    const y=e.y+HH+i*RH+19;
+    if(i%2)s+=`<rect x="${e.x+1}" y="${e.y+HH+i*RH+4}" width="${W-2}" height="${RH}" fill="var(--tint)"/>`;
+    const pk=f.k.includes('PK');
+    s+=`<text x="${e.x+8}" y="${y}" font-size="9.5" font-weight="600" fill="${pk?'var(--hi)':'var(--mute)'}">${f.k}</text><text x="${e.x+62}" y="${y}" font-size="12" font-weight="${pk?600:400}" fill="var(--ink)">${f.n}</text><text x="${e.x+W-8}" y="${y}" font-size="11" text-anchor="end" fill="var(--mute)">${f.t}</text>`;
+  });
+  return s+'</g>';
+};
+const foot=(P,d,t)=>{
+  const [px,py]=P,[dx,dy]=d,nx=-dy,ny=dx,at=k=>[px-dx*k,py-dy*k];
+  const bar=k=>{const[x,y]=at(k);return`<line x1="${x+nx*7}" y1="${y+ny*7}" x2="${x-nx*7}" y2="${y-ny*7}"/>`};
+  const circ=k=>{const[x,y]=at(k);return`<circle cx="${x}" cy="${y}" r="4.5" fill="var(--card)"/>`};
+  if(t==='one')return bar(7)+bar(12);
+  if(t==='one0')return bar(7)+circ(16);
+  const[qx,qy]=at(13);
+  return`<line x1="${qx}" y1="${qy}" x2="${px+nx*8}" y2="${py+ny*8}"/><line x1="${qx}" y1="${qy}" x2="${px}" y2="${py}"/><line x1="${qx}" y1="${qy}" x2="${px-nx*8}" y2="${py-ny*8}"/>`+circ(18);
+};
+const unit=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);return[dx/l,dy/l]};
+const rel=(r,i)=>{
+  const p=r.p,n=p.length,ds=unit(p[1],p[0]),de=unit(p[n-2],p[n-1]);
+  return`<g class="rel" data-i="${i}" data-a="${r.a}" data-b="${r.b}" fill="none" stroke="var(--ink)" stroke-width="1.5"><title>${r.a} 1 — ${r.e==='one0'?'0..1':'0..*'} ${r.b} (${r.k})</title><path d="M${p.map(q=>q.join(' ')).join('L')}"/>${foot(p[0],ds,'one')}${foot(p[n-1],de,r.e||'many')}</g>`;
+};
+const legend=()=>{
+  const row=(y,t,l)=>`<g fill="none" stroke="var(--ink)" stroke-width="1.5"><line x1="40" x2="96" y1="${y}" y2="${y}"/>${foot([96,y],[1,0],t)}</g><text x="110" y="${y+4}" font-size="12" fill="var(--ink)" style="font-family:Inter,sans-serif">${l}</text>`;
+  return`<text x="24" y="64" style="font:700 16px 'Pixelify Sans',sans-serif" fill="var(--ink)">Тэмдэглэгээ</text>${row(96,'one','яг нэг')}${row(124,'one0','0 эсвэл 1')}${row(152,'many','0 эсвэл олон')}<g font-size="11" style="font-family:Inter,sans-serif"><text x="24" y="192" fill="var(--hi)" font-weight="600">PK</text><text x="54" y="192" fill="var(--ink)">үндсэн түлхүүр</text><text x="24" y="214" fill="var(--mute)" font-weight="600">FK</text><text x="54" y="214" fill="var(--ink)">гадаад түлхүүр</text><text x="24" y="236" fill="var(--mute)" font-weight="600">UQ</text><text x="54" y="236" fill="var(--ink)">давтагдашгүй</text><text x="24" y="258" fill="var(--mute)">?</text><text x="54" y="258" fill="var(--ink)">NULL байж болно</text></g>`;
+};
+const poly=()=>{
+  const y=640+HH+3*RH+15;
+  return`<g class="rel" data-a="XpLog" data-b="" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"><path d="M1090 ${y}H1140"/></g><g style="font-family:Inter,sans-serif" font-size="12" fill="var(--ink)"><text x="1148" y="${y-20}" font-weight="600">sourceId (FK биш)</text><text x="1148" y="${y+2}" fill="var(--mute)">source-оос хамаарч:</text><text x="1148" y="${y+22}">TASK → Task</text><text x="1148" y="${y+40}">QUEST → DailyQuest</text><text x="1148" y="${y+58}">ACHIEVEMENT → Achievement</text><text x="1148" y="${y+76}">GUILD_QUEST → GuildQuest</text></g>`;
+};
+const svg=document.getElementById('erd');
+svg.innerHTML=legend()+R.map(rel).join('')+poly()+Object.keys(E).map(card).join('');
+
+document.getElementById('chips').innerHTML=Object.values(GR).map(g=>`<li><i style="background:${g.c}"></i>${esc(g.n)}</li>`).join('');
+const card1=r=>r.e==='one0'?'1 : 0..1':'1 : 0..*';
+document.querySelector('#rels tbody').innerHTML=R.map((r,i)=>`<tr data-i="${i}"><td data-l="Эх (1)"><code>${r.a}</code></td><td data-l="Хүү (олон)"><code>${r.b}</code></td><td data-l="Гадаад түлхүүр"><code>${r.b}.${r.k}</code></td><td data-l="Харьцаа" class="n">${card1(r)}</td><td data-l="Устгахад"><span class="tag${r.d?' c':''}">${r.d||'CASCADE'}</span></td></tr>`).join('');
+
+let sel=null;
+const show=(ents,rels,key)=>{
+  if(sel===key){sel=null;svg.classList.remove('focus');svg.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));document.querySelectorAll('#rels tr.on').forEach(x=>x.classList.remove('on'));return}
+  sel=key;svg.classList.add('focus');
+  svg.querySelectorAll('.ent').forEach(g=>g.classList.toggle('on',ents.has(g.dataset.e)));
+  svg.querySelectorAll('.rel').forEach(g=>g.classList.toggle('on',rels.has(g.dataset.i)||(g.dataset.b===''&&ents.has('XpLog')&&ents.size===1)));
+  document.querySelectorAll('#rels tbody tr').forEach(t=>t.classList.toggle('on',rels.has(t.dataset.i)));
+};
+const pickEnt=nm=>{const ents=new Set([nm]),rels=new Set();R.forEach((r,i)=>{if(r.a===nm||r.b===nm){rels.add(String(i));ents.add(r.a);ents.add(r.b)}});show(ents,rels,'e:'+nm)};
+svg.addEventListener('click',ev=>{const g=ev.target.closest('.ent');if(g)pickEnt(g.dataset.e)});
+svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.ent');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pickEnt(g.dataset.e)}});
+document.querySelector('#rels tbody').addEventListener('click',ev=>{const t=ev.target.closest('tr');if(!t)return;const r=R[t.dataset.i];show(new Set([r.a,r.b]),new Set([t.dataset.i]),'r:'+t.dataset.i)});
+
+const mt=t=>({Int:'int',String:'string',DateTime:'datetime',Boolean:'boolean',Float:'float'})[t.replace('?','')];
+const mk=k=>k?' '+k.replace('UQ','UK').split(' ').join(', '):'';
+const mmd='erDiagram\n'+R.map(r=>`    ${r.a} ||--${r.e==='one0'?'o|':'o{'} ${r.b} : "${r.k}"`).join('\n')+'\n'+Object.entries(E).map(([nm,e])=>`    ${nm} {\n`+e.f.map(f=>`        ${mt(f.t)} ${f.n}${mk(f.k)}${f.t.endsWith('?')?' "nullable"':''}`).join('\n')+'\n    }').join('\n');
+document.getElementById('mmd').textContent=mmd;
+const btn=document.getElementById('copy');
+btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(mmd);btn.textContent='Хуулсан'}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('mmd'));const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Сонгосон — Ctrl+C'}setTimeout(()=>btn.textContent='Хуулах',1800)});
+}
+</script>
+</body>
+</html>

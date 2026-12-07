@@ -59,6 +59,10 @@
       <span class="muted">LO-FI STUDY</span>
     </div>
     <div class="relative isolate h-[270px] overflow-hidden border-4 border-[var(--ink)] bg-[var(--violet-light)] sm:h-[310px]">
+      <%-- a YouTube link replaces the drawn scene with the video player (pomodoro.js fills in src) --%>
+      <iframe class="absolute inset-0 h-full w-full" data-youtube-player hidden title="YouTube music player"
+              allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <div data-scene>
       <div class="absolute inset-0 bg-[linear-gradient(180deg,#e6e1ec_0%,#f0f9e8_100%)]"></div>
       <div class="absolute left-1/2 top-5 h-24 w-36 -translate-x-1/2 border-4 border-[var(--ink)] bg-[var(--violet)] sm:top-7 sm:h-28 sm:w-44">
         <div class="absolute inset-2 border-2 border-[var(--violet-dark)] bg-[var(--violet-light)]">
@@ -93,14 +97,21 @@
           </div>
         </div>
       </div>
+      </div>
     </div>
     <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="card-title mb-0">Quiet lo-fi music</h2>
-        <p class="muted m-0 text-sm">Soft music made in your browser, nothing to download</p>
+        <p class="muted m-0 text-sm" data-music-sub>Play browser-generated lo-fi or paste a YouTube video URL</p>
       </div>
       <button type="button" class="btn" data-music aria-pressed="false">Play music</button>
     </div>
+    <label class="mt-4 block">
+      <span class="label">YouTube URL (optional)</span>
+      <input class="input" type="url" placeholder="https://www.youtube.com/watch?v=..." data-youtube-url
+             aria-describedby="youtube-audio-help">
+    </label>
+    <p id="youtube-audio-help" class="muted mb-0 mt-2 text-sm">The YouTube player appears here while your video plays.</p>
     <p class="mt-2 mb-0 text-sm text-rose-dark" role="alert" data-audio-error hidden></p>
   </section>
 </div>

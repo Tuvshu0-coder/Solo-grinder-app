@@ -348,3 +348,7 @@ svg.sprite { display: inline-block; vertical-align: middle; image-rendering: pix
 .hud h1 { line-height: 1.2; }
 .item-title.xl { font-size: clamp(22px, 11cqw, 36px); } /* scales with its card, so three cards fit a row */
 @media (max-width: 360px) { .section-title { font-size: 27px; } } /* "Achievements" on the narrowest phones */
+
+/* room to scroll page content out from under the Pomodoro mini player */
+main:has(.pomo-mini) { padding-bottom: 260px; }
+main:has(.pomo-mini iframe) { padding-bottom: 470px; }
