@@ -17,6 +17,8 @@ public class User {
     private final boolean suspended;
     private final Instant createdAt;
     private String guildName;            // only filled on the admin user list
+    private String avatar;               // the character's look as JSON; null = not created yet
+    private int coins;                   // earned 1:1 with XP, spent in the character shop
 
     public User(int id, String username, String passwordHash, String role, int levelId, String rank,
                 int totalXp, int streak, String lastActiveDate, Instant guildLeftAt, boolean suspended,
@@ -50,4 +52,11 @@ public class User {
     public Instant getCreatedAt() { return createdAt; }
     public String getGuildName() { return guildName; }
     public void setGuildName(String guildName) { this.guildName = guildName; }
+    public String getAvatar() { return avatar; }
+    public int getCoins() { return coins; }
+
+    public void setCharacter(String avatar, int coins) {
+        this.avatar = avatar;
+        this.coins = coins;
+    }
 }

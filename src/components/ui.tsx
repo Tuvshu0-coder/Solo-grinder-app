@@ -28,7 +28,7 @@ export function Nav({ links, username, subtitle }: { links: { href: string; labe
   return (
     <aside className="side">
       <Link href={links[0].href} className="brand">
-        <b>SOLO</b> GRINDING
+        <img src="/scene/logo.svg" alt="Solo Grinding" width="203" height="66" className="logo" />
       </Link>
       <NavLinks links={links} />
       <div className="side-foot">

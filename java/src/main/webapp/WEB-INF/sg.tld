@@ -11,7 +11,11 @@
     <function><name>icon</name><function-class>web.Fn</function-class>
         <function-signature>java.lang.String icon(java.lang.String, int, java.lang.String)</function-signature></function>
     <function><name>hero</name><function-class>web.Fn</function-class>
-        <function-signature>java.lang.String hero(int, boolean)</function-signature></function>
+        <function-signature>java.lang.String hero(java.lang.String, int, boolean)</function-signature></function>
+    <function><name>preview</name><function-class>web.Fn</function-class>
+        <function-signature>java.lang.String preview(java.lang.String)</function-signature></function>
+    <function><name>coin</name><function-class>web.Fn</function-class>
+        <function-signature>java.lang.String coin(int)</function-signature></function>
     <function><name>seg</name><function-class>web.Fn</function-class>
         <function-signature>java.lang.String seg(int, int, int, java.lang.String)</function-signature></function>
     <function><name>bar</name><function-class>web.Fn</function-class>

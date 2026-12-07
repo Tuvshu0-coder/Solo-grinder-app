@@ -17,8 +17,17 @@ the one-time copy below the two sites no longer share data.
 The `solo_grinding` database and its tables are created automatically. An empty database is filled
 with levels, quests, achievements and the admin account.
 
-Tests: right-click `src/test/java`, **Run 'All Tests'** (or `mvn test`). 21 tests cover the game
-rules and run the engine end-to-end. They **wipe and recreate** `solo_grinding_test`.
+Tests: right-click `src/test/java`, **Run 'All Tests'** (or `mvn test`). 26 tests cover the game
+rules and the character shop, and run the engine end-to-end. They **wipe and recreate** `solo_grinding_test`.
+
+## Pages that need a little JavaScript
+
+- `webapp/js/pomodoro.js`: timer, lo-fi and YouTube music. Away from `/pomodoro` it becomes a mini
+  player (press `i` to switch).
+- `webapp/js/nav.js`: while the timer or music is on, and in the character shop, it changes pages
+  without reloading, so the video keeps playing. Otherwise pages load normally.
+- Character shop: trying something on is a link (`?look=...`); only Save and Buy change the database.
+  The catalogue and prices are in `model/Wardrobe.java`, the pixel art in `design/sprites/avatar/`.
 
 ## How it is organised (MVC)
 

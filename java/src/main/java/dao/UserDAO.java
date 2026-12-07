@@ -7,7 +7,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import model.User;
 
@@ -40,8 +42,33 @@ public class UserDAO extends BaseDAO {
                 + "VALUES (?, ?, ?, 1, 0, 0, 0, ?)", username, passwordHash, role, now);
     }
 
+    /** XP also earns coins, one for one. */
     public void addXp(int userId, int amount) throws SQLException {
-        update("UPDATE User SET totalXp = totalXp + ? WHERE id = ?", amount, userId);
+        update("UPDATE User SET totalXp = totalXp + ?, coins = coins + ? WHERE id = ?", amount, amount, userId);
+    }
+
+    // ---------- character and shop ----------
+
+    public void setAvatar(int userId, String json) throws SQLException {
+        update("UPDATE User SET avatar = ? WHERE id = ?", json, userId);
+    }
+
+    /** Takes the coins only if the balance covers the price. Returns false if it doesn't. */
+    public boolean spendCoins(int userId, int price) throws SQLException {
+        return update("UPDATE User SET coins = coins - ? WHERE id = ? AND coins >= ?", price, userId, price) == 1;
+    }
+
+    public Set<String> ownedItems(int userId) throws SQLException {
+        Set<String> ids = new HashSet<>();
+        try (PreparedStatement ps = prepare("SELECT itemId FROM OwnedItem WHERE userId = ?", userId);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) ids.add(rs.getString(1));
+        }
+        return ids;
+    }
+
+    public void addOwnedItem(int userId, String itemId, Instant boughtAt) throws SQLException {
+        update("INSERT INTO OwnedItem (userId, itemId, boughtAt) VALUES (?, ?, ?)", userId, itemId, boughtAt);
     }
 
     public void setLevel(int userId, int levelId) throws SQLException {
@@ -118,9 +145,11 @@ public class UserDAO extends BaseDAO {
     }
 
     private static User map(ResultSet rs) throws SQLException {
-        return new User(rs.getInt("id"), rs.getString("username"), rs.getString("password"), rs.getString("role"),
+        User user = new User(rs.getInt("id"), rs.getString("username"), rs.getString("password"), rs.getString("role"),
                 rs.getInt("levelId"), rs.getString("rank"), rs.getInt("totalXp"), rs.getInt("streak"),
                 rs.getString("lastActiveDate"), instant(rs, "guildLeftAt"), bool(rs, "isSuspended"),
                 instant(rs, "createdAt"));
+        user.setCharacter(rs.getString("avatar"), rs.getInt("coins"));
+        return user;
     }
 }

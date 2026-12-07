@@ -1,9 +1,6 @@
 // AuthServlet: /login, /register (GET = form, POST = do it) and /logout (POST).
 package servlet;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -49,7 +46,7 @@ public class AuthServlet extends BaseServlet {
             } else {
                 int id = AuthService.register(username, password);
                 setSessionCookie(req, res, AuthService.startSession(id));
-                go(req, res, "/subjects?msg=" + URLEncoder.encode("Welcome! Start by adding your subjects.", StandardCharsets.UTF_8));
+                go(req, res, "/welcome");
             }
         } catch (GameException e) {
             back(req, res, path, "err", e.getMessage());

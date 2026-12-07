@@ -18,8 +18,8 @@
   <c:otherwise>
     <ul class="m-0 grid list-none grid-cols-1 gap-8 p-0 sm:grid-cols-2 xl:grid-cols-3">
       <c:forEach var="s" items="${subjects}">
-        <li class="panel flex flex-col gap-3">
-          <h2 class="m-0 text-xl font-normal break-words"><c:out value="${s.name}" /></h2>
+        <li class="panel @container flex flex-col gap-3">
+          <h2 class="card-title item-title xl mb-0"><c:out value="${s.name}" /></h2>
           <c:choose>
             <c:when test="${s.total == 0}"><p class="muted m-0">No tasks yet</p></c:when>
             <c:otherwise>

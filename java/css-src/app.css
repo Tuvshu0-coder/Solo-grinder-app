@@ -1,21 +1,28 @@
 /* Stylesheet source for the Java version. It reuses the site's stylesheet (pixel frames, palette,
-   components) and adds the two fonts. Tailwind scans the JSP/JS files for the classes they use and
+   components) and adds the fonts. Tailwind scans the JSP/JS files for the classes they use and
    writes plain CSS to src/main/webapp/css/app.css (committed, so running the app needs no Node).
    Rebuild after changing classes in a JSP:   npm run css:java   (from the repository root) */
 @import "../../src/app/globals.css";
 @source "../src/main/webapp";
 
 @font-face {
-  font-family: "Milker"; /* Brandsemut, personal use only: see webapp/fonts/Milker-LICENSE.txt */
-  src: url("/fonts/Milker.otf") format("opentype");
+  font-family: "Frick"; /* regular text, SIL Open Font License: see webapp/fonts/Frick-OFL.txt */
+  src: url("/fonts/Frick0.3-Regular.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
-  font-family: "Departure Mono"; /* SIL Open Font License: see webapp/fonts/DepartureMono-OFL.txt */
+  font-family: "Super Mario 256"; /* big text: see webapp/fonts/SuperMario256-LICENSE.txt */
+  src: url("/fonts/SuperMario256.ttf") format("truetype");
+  font-display: swap;
+  unicode-range: U+0020-0025, U+0027-005F, U+0061-007A, U+007C, U+00A0, U+2019, U+201D;
+}
+@font-face {
+  font-family: "Departure Mono"; /* fills missing characters, SIL OFL: see webapp/fonts/DepartureMono-OFL.txt */
   src: url("/fonts/DepartureMono-Regular.woff2") format("woff2");
   font-display: block;
 }
 :root {
-  --font-logo: "Milker";
+  --font-text: "Frick";
+  --font-title: "Super Mario 256";
   --font-pixel: "Departure Mono";
 }

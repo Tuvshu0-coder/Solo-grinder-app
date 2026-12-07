@@ -5,7 +5,7 @@
 <%@ attribute name="task" required="true" type="model.Task" %>
 <%@ attribute name="compact" type="java.lang.Boolean" %>
 <div class="min-w-0">
-  <div class="truncate"><c:out value="${task.title}" /></div>
+  <div class="item-title"><c:out value="${task.title}" /></div>
   <c:choose>
     <c:when test="${compact}">
       <div class="flex flex-wrap gap-x-4">

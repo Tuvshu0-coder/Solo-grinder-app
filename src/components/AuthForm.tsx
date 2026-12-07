@@ -18,9 +18,7 @@ export function AuthForm({
     <main className="scene flex min-h-screen items-center justify-center px-4">
       <div className="scene-text w-full max-w-[450px]">
         <div className="mb-6 text-center">
-          <div className="text-3xl">
-            <b>SOLO</b> GRINDING
-          </div>
+          <img src="/scene/logo.svg" alt="Solo Grinding" width="203" height="66" className="logo logo-big" />
           <p className="m-0 mt-2">Finish your work early. Level up. Carry your guild.</p>
         </div>
         <h1 className="scene-rule">{title}</h1>

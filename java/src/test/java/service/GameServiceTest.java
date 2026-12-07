@@ -32,6 +32,7 @@ import dao.SubjectDAO;
 import dao.TaskDAO;
 import dao.UserDAO;
 import dao.XpLogDAO;
+import model.Avatar;
 import model.CompleteResult;
 import model.DailyQuest;
 import model.GoalType;
@@ -39,6 +40,7 @@ import model.LeaderboardRow;
 import model.Task;
 import model.TaskStatus;
 import model.TaskType;
+import model.User;
 import model.XpSource;
 import util.DBManager;
 import util.MnTime;
@@ -242,6 +244,44 @@ class GameServiceTest {
             assertEquals(90000, levels.find(61).getMinXp());
             new UserDAO(con).recomputeAllLevels();
             return null;
+        });
+    }
+
+    @Test
+    void xpEarnsCoinsAndTheShopNeverOverspends() throws Exception {
+        Player p = player();
+        complete(p, task(p, ago(DAY.multipliedBy(3)), ahead(DAY.multipliedBy(7)), TaskType.HOMEWORK), NOW);
+        User earned = read(con -> new UserDAO(con).findById(p.userId()));
+        assertTrue(earned.getCoins() > 0);
+        assertEquals(earned.getTotalXp(), earned.getCoins()); // one coin per XP
+
+        assertEquals("Not enough coins. Complete tasks to earn more.", refusal(p, "hat/crown")); // 2000 coins
+        assertEquals("This item can't be bought.", refusal(p, "hair/short"));                    // free
+        assertEquals("This item can't be bought.", refusal(p, "hat/nothing"));
+
+        read(con -> { new UserDAO(con).addXp(p.userId(), 300); return null; });
+        int before = read(con -> new UserDAO(con).findById(p.userId())).getCoins();
+        assertNull(refusal(p, "hair/long")); // 300 coins
+        assertEquals(before - 300, read(con -> new UserDAO(con).findById(p.userId())).getCoins());
+        assertEquals("You already own this item.", refusal(p, "hair/long"));
+
+        // saving keeps what is owned and takes off what is not
+        String look = Avatar.parse(null).withItem("hair", "long").withItem("hat", "crown").toJson();
+        DBManager.transaction(con -> { new ShopService(con).saveAvatar(p.userId(), look); return null; });
+        Avatar saved = Avatar.parse(read(con -> new UserDAO(con).findById(p.userId())).getAvatar());
+        assertEquals("long", saved.item("hair"));
+        assertNull(saved.item("hat"));
+    }
+
+    /** The shop's error message for buying this item, or null if the purchase worked. */
+    static String refusal(Player p, String itemId) throws Exception {
+        return DBManager.transaction(con -> {
+            try {
+                new ShopService(con).buy(p.userId(), itemId, NOW);
+                return null;
+            } catch (GameException e) {
+                return e.getMessage();
+            }
         });
     }
 
