@@ -4,7 +4,7 @@
 <body class="min-h-screen">
 <div class="shell">
   <aside class="side">
-    <a href="${ctx}${user.admin ? '/admin' : '/'}" class="brand"><img src="${ctx}/scene/logo.svg" alt="Solo Grinding" width="203" height="66" class="logo"></a>
+    <a href="${ctx}${user.admin ? '/admin' : '/'}" class="brand"><img src="${ctx}/scene/logo.svg" alt="Solo Grinding" width="152" height="50" class="logo"></a>
     <nav class="side-nav">
       <c:choose>
         <c:when test="${user.admin}">
