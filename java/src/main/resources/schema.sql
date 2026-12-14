@@ -136,3 +136,34 @@ CREATE TABLE IF NOT EXISTS `OwnedItem` (
     PRIMARY KEY (`userId`, `itemId`),
     FOREIGN KEY (`userId`) REFERENCES `User` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 );
+-- Homework photos sent from a phone (HomeworkServlet / SnapServlet). JPEGs, already shrunk on the phone.
+CREATE TABLE IF NOT EXISTS `HomeworkPhoto` (
+    `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    `taskId` INT NOT NULL,
+    `image` MEDIUMBLOB NOT NULL,
+    `createdAt` BIGINT NOT NULL,
+    FOREIGN KEY (`taskId`) REFERENCES `Task` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+);
+-- The secret in the QR code: lets a phone add photos to ONE task for a few minutes, without logging in.
+CREATE TABLE IF NOT EXISTS `PhotoLink` (
+    `token` VARCHAR(64) COLLATE utf8mb4_0900_bin NOT NULL PRIMARY KEY,
+    `taskId` INT NOT NULL,
+    `expiresAt` BIGINT NOT NULL,
+    FOREIGN KEY (`taskId`) REFERENCES `Task` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+);
+-- The AI's latest verdict on a homework task. Homework can only be finished when verified = 1.
+CREATE TABLE IF NOT EXISTS `HomeworkCheck` (
+    `taskId` INT NOT NULL PRIMARY KEY,
+    `verified` BOOLEAN NOT NULL,
+    `reason` TEXT NOT NULL,
+    `checkedAt` BIGINT NOT NULL,
+    FOREIGN KEY (`taskId`) REFERENCES `Task` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+);
+-- The AI-made quiz for a verified homework task. score stays NULL until the one attempt is sent.
+CREATE TABLE IF NOT EXISTS `HomeworkQuiz` (
+    `taskId` INT NOT NULL PRIMARY KEY,
+    `questions` TEXT NOT NULL,
+    `score` INT,
+    `takenAt` BIGINT,
+    FOREIGN KEY (`taskId`) REFERENCES `Task` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+);

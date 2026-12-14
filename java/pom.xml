@@ -42,6 +42,20 @@
             <version>0.4</version>
         </dependency>
 
+        <!-- Gson: reads and writes the JSON of the AI API (service.AiService) -->
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.11.0</version>
+        </dependency>
+
+        <!-- ZXing: draws the QR code the phone scans to send homework photos -->
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+            <version>3.5.3</version>
+        </dependency>
+
         <!-- JSTL 3.0.1: <c:forEach>, <c:if>, <c:out> (same jars as Lesson 10) -->
         <dependency>
             <groupId>jakarta.servlet.jsp.jstl</groupId>

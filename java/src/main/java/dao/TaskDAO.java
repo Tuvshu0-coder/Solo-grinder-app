@@ -55,6 +55,12 @@ public class TaskDAO extends BaseDAO {
         return l.isEmpty() ? null : l.get(0);
     }
 
+    /** Any user's task. Only for callers that already proved access another way (the phone's QR token). */
+    public Task findById(int taskId) throws SQLException {
+        List<Task> l = list(SELECT + "WHERE t.id = ?", taskId);
+        return l.isEmpty() ? null : l.get(0);
+    }
+
     public void insert(int subjectId, String title, TaskType type, Instant deadline, Instant now) throws SQLException {
         update("INSERT INTO Task (subjectId, title, type, deadline, createdAt, status, xpEarned, deadlineEdited) "
                 + "VALUES (?, ?, ?, ?, ?, 'TODO', 0, 0)", subjectId, title, type, deadline, now);

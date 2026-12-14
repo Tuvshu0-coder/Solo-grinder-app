@@ -63,7 +63,7 @@
                           <button class="btn-danger justify-self-start">Delete task</button>
                         </form>
                       </ui:dialog>
-                      <ui:completeButton id="${t.id}" returnTo="${returnTo}" />
+                      <ui:completeButton id="${t.id}" returnTo="${returnTo}" homework="${t.type == 'HOMEWORK'}" />
                     </div>
                   </c:otherwise>
                 </c:choose>

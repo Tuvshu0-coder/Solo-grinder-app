@@ -22,6 +22,12 @@ public final class Rules {
     public static final int GUILD_QUEST_PER_MEMBER = 3;                    // rule 18
     public static final int GUILD_QUEST_REWARD = 50;                       // rule 19
     public static final int DAILY_QUEST_COUNT = 3;                         // rule 11
+    // Homework photos + AI check + quiz
+    public static final Duration PHOTO_LINK_TTL = Duration.ofMinutes(10);  // how long a QR code works
+    public static final int MAX_PHOTOS = 10;                               // per task; also bounds the AI request
+    public static final int MAX_PHOTO_BYTES = 3_000_000;                   // the phone sends ~300 KB
+    public static final int QUIZ_SIZE = 5;
+    public static final int QUIZ_XP_PER_CORRECT = 5;
 
     private Rules() {}
 
