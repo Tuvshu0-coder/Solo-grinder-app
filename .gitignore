@@ -50,3 +50,7 @@ prisma/*.db-journal
 /skills-lock.json
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# MySQL copy made by scripts/export-mysql.py (has password hashes)
+prisma/mysql-export.sql
+prisma/dev.db.bak-*

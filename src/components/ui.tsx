@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { logout } from "@/actions/auth";
 import { NavLinks } from "./NavLinks";
 import { Icon } from "./pixel";
 import { COLORS } from "@/lib/sprites";
@@ -36,7 +35,7 @@ export function Nav({ links, username, subtitle }: { links: { href: string; labe
           {username}
           {subtitle && <span className="side-sub">{subtitle}</span>}
         </span>
-        <form action={logout}>
+        <form action="/api/auth/logout" method="post">
           <button className="btn-sec">Log out</button>
         </form>
       </div>
