@@ -75,7 +75,7 @@ public class AuthFilter implements Filter {
     }
 
     private static boolean isPublic(String path) {
-        return path.equals("/login") || path.equals("/register") || path.equals("/logout") || path.equals("/favicon.ico")
+        return path.equals("/login") || path.equals("/register") || path.equals("/logout") || path.equals("/favicon.ico") || path.equals("/icon.svg")
                 || path.startsWith("/css/") || path.startsWith("/fonts/") || path.startsWith("/scene/") || path.startsWith("/js/")
                 || path.startsWith("/snap/"); // phone photo upload: the QR token is checked by SnapServlet
     }
