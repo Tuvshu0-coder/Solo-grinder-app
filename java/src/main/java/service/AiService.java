@@ -165,7 +165,11 @@ public final class AiService {
             System.err.println("AI call failed: HTTP " + res.statusCode() + " " + res.body()); // for the developer
             if (res.statusCode() == 400 || res.statusCode() == 401 || res.statusCode() == 403)
                 throw new AiException("The AI rejected the request. Check aiKey (and aiModel) in db.properties.");
-            throw new AiException(BUSY); // 429 = free daily limit reached, 5xx = Google is down
+            if (res.statusCode() == 429) // Google names the quota it hit, e.g. "GenerateRequestsPerDayPerProjectPerModel-FreeTier"
+                throw new AiException(res.body().contains("PerDay")
+                        ? "Today's free AI limit is used up. Try again tomorrow."
+                        : "Too many AI requests at once. Wait a minute and try again.");
+            throw new AiException(BUSY); // 5xx = Google is down or overloaded
         }
         try {
             return JsonParser.parseString(res.body()).getAsJsonObject()
