@@ -25,7 +25,7 @@ public final class Rules {
     public static final int QUIZ_QUESTIONS = 5;                            // AI quiz: questions per quiz
     public static final int QUIZ_OPTIONS = 4;                              // AI quiz: choices per question
     public static final int AI_QUIZ_XP_PER_CORRECT = 10;                      // AI quiz: 5/5 = 50 XP, like one task
-    public static final int QUIZ_PER_DAY = 3;                              // AI quiz: new quizzes per day (free AI tier)
+    public static final int QUIZ_PER_DAY = 10;                              // AI quiz: new quizzes per day
     public static final int QUIZ_IMAGE_MAX_BYTES = 5 * 1024 * 1024;        // AI quiz: photo up to 5 MB
     // Homework photos + AI check + quiz
     public static final Duration PHOTO_LINK_TTL = Duration.ofMinutes(10);  // how long a QR code works

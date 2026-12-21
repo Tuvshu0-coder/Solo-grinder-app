@@ -19,6 +19,7 @@
           <ui:navlink href="/tasks" label="Tasks" on="${view == 'tasks'}" />
           <ui:navlink href="/pomodoro" label="Pomodoro" on="${view == 'pomodoro'}" />
           <ui:navlink href="/subjects" label="Subjects" on="${view == 'subjects'}" />
+          <ui:navlink href="/quiz" label="AI Quiz" on="${view == 'quiz'}" />
           <ui:navlink href="/achievements" label="Achievements" on="${view == 'achievements'}" />
           <ui:navlink href="/character" label="Character" on="${view == 'character'}" />
           <ui:navlink href="/guild" label="Guild" on="${view == 'guild'}" />
