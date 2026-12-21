@@ -1059,6 +1059,9 @@
     .lg\:flex {
       display: flex;
     }
+    .lg\:grid-cols-7 {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
     .lg\:grid-cols-\[1\.05fr_0\.95fr\] {
       grid-template-columns: 1.05fr 0.95fr;
     }
@@ -1901,6 +1904,93 @@ main:has(.pomo-mini iframe) {
   --font-text: "Mongol", "Frick";
   --font-title: "Super Mario 256";
   --font-pixel: "Departure Mono";
+}
+.cal-day {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  min-width: 0;
+}
+.cal-day + .cal-day {
+  background: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px) left top / 100% 2px no-repeat;
+}
+.cal-day.empty {
+  display: none;
+}
+.cal-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+}
+.cal-num {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  font-family: var(--font-title);
+  font-size: 26px;
+}
+.cal-day.today .cal-num {
+  background: var(--butter);
+  box-shadow: inset 0 0 0 2px var(--ink), 3px 3px 0 var(--ink);
+}
+.cal-day.today .cal-date .muted {
+  color: var(--ink);
+}
+.cal-ev {
+  display: grid;
+  padding: 4px 8px 4px 12px;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--violet-light);
+  box-shadow: inset 4px 0 0 var(--violet), inset 0 0 0 2px var(--ink);
+  line-height: 1.25;
+}
+.cal-ev:hover, .cal-ev:focus-visible {
+  box-shadow: inset 4px 0 0 var(--violet), inset 0 0 0 2px var(--ink), 3px 3px 0 var(--ink);
+}
+.cal-ev.soon {
+  background: var(--butter);
+  box-shadow: inset 4px 0 0 var(--butter-dark), inset 0 0 0 2px var(--ink);
+}
+.cal-ev.late {
+  background: var(--rose);
+  box-shadow: inset 4px 0 0 var(--rose-dark), inset 0 0 0 2px var(--ink);
+}
+.cal-title {
+  overflow-wrap: anywhere;
+}
+.cal-time, .cal-sub {
+  font-size: 18px;
+}
+.cal-sub {
+  opacity: .75;
+}
+.cal-none {
+  font-size: 18px;
+}
+@media (min-width: 64rem) {
+  .cal-day, .cal-day.empty {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px 8px 12px;
+    min-height: 220px;
+  }
+  .cal-day + .cal-day {
+    background: repeating-linear-gradient(180deg, var(--line) 0 4px, transparent 4px 8px) left top / 2px 100% no-repeat;
+  }
+  .cal-day.today {
+    background-color: var(--butter);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in srgb, var(--butter) 18%, transparent);
+    }
+  }
+  .cal-none {
+    display: none;
+  }
 }
 @property --tw-translate-x {
   syntax: "*";

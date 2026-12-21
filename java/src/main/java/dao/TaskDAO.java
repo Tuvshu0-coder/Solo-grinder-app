@@ -30,6 +30,12 @@ public class TaskDAO extends BaseDAO {
         return list(SELECT + "WHERE s.userId = ? AND t.status IN ('TODO', 'LATE') ORDER BY t.deadline LIMIT ?", userId, limit);
     }
 
+    /** Not-done tasks with a deadline in [from, to), earliest first: the dashboard's week calendar. */
+    public List<Task> findOpenBetween(int userId, Instant from, Instant to) throws SQLException {
+        return list(SELECT + "WHERE s.userId = ? AND t.status IN ('TODO', 'LATE') AND t.deadline >= ? AND t.deadline < ? ORDER BY t.deadline",
+                userId, from, to);
+    }
+
     /** Tasks page: "open" = to do and late, "done" = newest finished first, "all" = everything by deadline. */
     public List<Task> findForList(int userId, String filter) throws SQLException {
         return switch (filter) {

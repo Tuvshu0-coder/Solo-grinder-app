@@ -27,6 +27,44 @@
   </div>
 </section>
 
+<%-- ---------- week calendar (Google Calendar's week view, pixel style): open tasks on their deadline day ---------- --%>
+<section class="panel mb-10" aria-label="Schedule">
+  <div class="panel-head">
+    <h2 class="m-0 text-base font-normal">Schedule</h2>
+    <nav class="flex items-center gap-4" aria-label="Week">
+      <a href="${ctx}/?w=${weekOffset - 1}" aria-label="Previous week">‹</a>
+      <c:if test="${weekOffset != 0}"><a href="${ctx}/">Today</a></c:if>
+      <span>${weekLabel}</span>
+      <a href="${ctx}/?w=${weekOffset + 1}" aria-label="Next week">›</a>
+    </nav>
+  </div>
+  <ol class="cal m-0 grid list-none grid-cols-1 p-0 lg:grid-cols-7">
+    <c:forEach var="d" items="${week}">
+      <li class="cal-day ${d.today ? 'today' : ''} ${empty d.tasks and not d.today ? 'empty' : ''}">
+        <div class="cal-date">
+          <span class="muted">${d.weekday}</span>
+          <span class="cal-num">${d.dayNum}</span>
+        </div>
+        <ul class="m-0 grid min-w-0 list-none gap-2 p-0">
+          <c:forEach var="t" items="${d.tasks}">
+            <c:set var="tone" value="${sg:timeTone(t)}" />
+            <li>
+              <a href="${ctx}${t.type == 'HOMEWORK' ? '/homework?id=' += t.id : '/tasks'}"
+                 class="cal-ev ${tone == 'text-rose-dark' ? 'late' : tone == 'text-butter-dark' ? 'soon' : ''}"
+                 title="<c:out value='${t.title}' /> · ${sg:timeLeft(t)}">
+                <span class="cal-time">${sg:fmt(t.deadline).substring(11)}</span>
+                <span class="cal-title"><c:out value="${t.title}" /></span>
+                <span class="cal-sub block truncate"><c:out value="${t.subjectName}" /></span>
+              </a>
+            </li>
+          </c:forEach>
+          <c:if test="${empty d.tasks}"><li class="muted cal-none">No deadlines</li></c:if>
+        </ul>
+      </li>
+    </c:forEach>
+  </ol>
+</section>
+
 <%-- two independent columns on desktop; below lg the wrappers dissolve (display: contents) so "order" sets one reading order --%>
 <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
   <div class="contents lg:flex lg:flex-col lg:gap-8">

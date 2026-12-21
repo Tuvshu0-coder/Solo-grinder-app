@@ -2,9 +2,14 @@
 package servlet;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import dao.LevelDAO;
@@ -15,6 +20,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.Level;
+import model.Task;
 import model.User;
 import model.XpLog;
 import util.DBManager;
@@ -47,12 +53,40 @@ public class DashboardServlet extends BaseServlet {
         public boolean isToday() { return today; }
     }
 
+    /** One day column of the week calendar. */
+    public static final class CalDay {
+        private final String key;
+        private final boolean today;
+        private final List<Task> tasks = new ArrayList<>();
+
+        CalDay(String key, boolean today) {
+            this.key = key;
+            this.today = today;
+        }
+
+        public String getKey() { return key; }
+        public String getWeekday() { return LocalDate.parse(key).getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.ENGLISH); }
+        public int getDayNum() { return LocalDate.parse(key).getDayOfMonth(); }
+        public boolean isToday() { return today; }
+        public List<Task> getTasks() { return tasks; }
+    }
+
     @Override
     protected void get(HttpServletRequest req, HttpServletResponse res) throws Exception {
         User user = user(req);
         Instant now = Instant.now();
         String today = MnTime.dayKey(now);
         String fromDay = MnTime.addDays(today, -13);
+
+        // Week calendar: ?w=-1 last week, ?w=1 next week (Monday to Sunday, Mongolia time).
+        int w = num(req, "w");
+        w = w == Integer.MIN_VALUE ? 0 : Math.max(-52, Math.min(52, w));
+        String weekStart = MnTime.addDays(MnTime.weekStartKey(now), 7 * w);
+        List<CalDay> week = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            String d = MnTime.addDays(weekStart, i);
+            week.add(new CalDay(d, d.equals(today)));
+        }
 
         DBManager.read(con -> {
             LevelDAO levels = new LevelDAO(con);
@@ -73,6 +107,9 @@ public class DashboardServlet extends BaseServlet {
             req.setAttribute("nearCap", todayXp >= Rules.DAILY_XP_CAP * 0.9);
             req.setAttribute("quests", new QuestDAO(con).findDaily(user.getId(), today, false));
             req.setAttribute("upcoming", tasks.findOpen(user.getId(), 5));
+            for (Task t : tasks.findOpenBetween(user.getId(), MnTime.dayStart(weekStart), MnTime.dayStart(MnTime.addDays(weekStart, 7)))) {
+                week.get((int) ChronoUnit.DAYS.between(LocalDate.parse(weekStart), LocalDate.parse(MnTime.dayKey(t.getDeadline())))).getTasks().add(t);
+            }
             req.setAttribute("recent", xp.recent(user.getId(), 6));
 
             // Finish timing: early (> x1), on time (x1), late (< x1).
@@ -105,6 +142,10 @@ public class DashboardServlet extends BaseServlet {
             req.setAttribute("chart", chart);
             return null;
         });
+        req.setAttribute("week", week);
+        req.setAttribute("weekOffset", w);
+        req.setAttribute("weekLabel", LocalDate.parse(weekStart).format(DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH))
+                + " – " + LocalDate.parse(weekStart).plusDays(6).format(DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH)));
         req.setAttribute("today", today);
         req.setAttribute("cap", Rules.DAILY_XP_CAP);
         render(req, res, "dashboard");
