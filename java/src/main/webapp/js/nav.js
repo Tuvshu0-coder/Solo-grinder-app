@@ -36,6 +36,12 @@
       return;
     }
     document.getElementById("page").replaceWith(next);
+    // scripts parsed by DOMParser never run; re-create them so page scripts (e.g. homework photo polling) work
+    next.querySelectorAll("script").forEach((old) => {
+      const s = document.createElement("script");
+      s.textContent = old.textContent;
+      old.replaceWith(s);
+    });
     const side = document.querySelector(".side");
     if (side) side.replaceWith(doc.querySelector(".side")); // level and coins may have changed
     if (push) history.pushState(null, "", res.url);

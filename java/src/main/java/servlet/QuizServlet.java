@@ -25,7 +25,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
 import model.Quiz;
-import model.QuizQuestion;
+import model.AiQuizQuestion;
 import model.Subject;
 import service.GameException;
 import service.QuizService;
@@ -78,7 +78,7 @@ public class QuizServlet extends BaseServlet {
             return;
         }
         req.setAttribute("perDay", Rules.QUIZ_PER_DAY);
-        req.setAttribute("xpPerRight", Rules.QUIZ_XP_PER_CORRECT);
+        req.setAttribute("xpPerRight", Rules.AI_QUIZ_XP_PER_CORRECT);
         req.setAttribute("maxMb", Rules.QUIZ_IMAGE_MAX_BYTES / (1024 * 1024));
         render(req, res, "quiz");
     }
@@ -133,7 +133,7 @@ public class QuizServlet extends BaseServlet {
         }
 
         // 2. The AI, outside any transaction: it can take several seconds.
-        List<QuizQuestion> questions;
+        List<AiQuizQuestion> questions;
         try {
             questions = generator().generate(subject.getName(), topic, image, mimeType);
         } catch (AiException e) {

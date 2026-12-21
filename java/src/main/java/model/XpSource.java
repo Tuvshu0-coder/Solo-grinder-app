@@ -6,7 +6,8 @@ public enum XpSource {
     QUEST("Daily quest"),
     ACHIEVEMENT("Achievement"),
     GUILD_QUEST("Guild quest"),
-    QUIZ("AI quiz");
+    AI_QUIZ("AI quiz"),
+    QUIZ("Homework quiz");
 
     private final String label;
 

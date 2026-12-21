@@ -5,3 +5,11 @@ url=jdbc:mysql://localhost:3306/solo_grinding?createDatabaseIfNotExist=true
 testUrl=jdbc:mysql://localhost:3306/solo_grinding_test?createDatabaseIfNotExist=true
 user=root
 password=
+
+# AI for homework checks and quizzes (Google Gemini). Get a free key at https://aistudio.google.com
+# -> "Get API key". Without it the homework page says the AI isn't set up yet.
+aiKey=
+# Optional: another Gemini model name. Default: gemini-flash-latest
+#aiModel=
+# Optional: the address the phone should open, if the QR code shows the wrong one (e.g. 192.168.1.20)
+#phoneHost=

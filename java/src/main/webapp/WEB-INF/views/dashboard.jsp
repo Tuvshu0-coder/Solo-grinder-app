@@ -48,7 +48,7 @@
             <c:forEach var="t" items="${upcoming}" varStatus="s">
               <li class="grid grid-cols-1 items-center gap-x-5 gap-y-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto] ${s.index > 0 ? 'dash-sep' : ''}">
                 <ui:taskSummary task="${t}" compact="true" />
-                <ui:completeButton id="${t.id}" returnTo="/" />
+                <ui:completeButton id="${t.id}" returnTo="/" homework="${t.type == 'HOMEWORK'}" />
               </li>
             </c:forEach>
           </ul>

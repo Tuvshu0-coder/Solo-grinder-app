@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import dao.HomeworkDAO;
 import dao.SubjectDAO;
 import dao.TaskDAO;
 import jakarta.servlet.annotation.WebServlet;
@@ -153,6 +154,11 @@ public class TaskServlet extends BaseServlet {
         try {
             r = DBManager.transaction(con -> {
                 try {
+                    // Homework needs the AI's OK from photos first (HomeworkServlet).
+                    Task t = new TaskDAO(con).findOwned(taskId, userId);
+                    if (t != null && t.getType() == TaskType.HOMEWORK && !t.isDone()
+                            && !new HomeworkDAO(con).isVerified(taskId))
+                        throw new GameException("Send photos of this homework and get it verified first.");
                     return new GameService(con).completeTask(userId, taskId, Instant.now());
                 } catch (GameException e) {
                     throw new RuleBroken(e);

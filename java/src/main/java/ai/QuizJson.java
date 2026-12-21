@@ -14,7 +14,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import model.QuizQuestion;
+import model.AiQuizQuestion;
 import util.Rules;
 
 public final class QuizJson {
@@ -28,7 +28,7 @@ public final class QuizJson {
     private QuizJson() {}
 
     /** What the AI answered: does the photo fit the topic, why not, and the questions. */
-    public record AiAnswer(boolean matchesTopic, String reason, List<QuizQuestion> questions) {}
+    public record AiAnswer(boolean matchesTopic, String reason, List<AiQuizQuestion> questions) {}
 
     /** The JSON shape the AI is asked for (also put into the prompt). */
     public static final String AI_SHAPE = """
@@ -51,16 +51,16 @@ public final class QuizJson {
         String reason = cut(root.path("reason").asText(""), MAX_REASON);
         if (!matches) return new AiAnswer(false, reason, List.of());
 
-        List<QuizQuestion> questions = readQuestions(root.path("questions"));
+        List<AiQuizQuestion> questions = readQuestions(root.path("questions"));
         if (questions.size() < Rules.QUIZ_QUESTIONS)
             throw new AiException("The AI wrote too few good questions. Please try again.");
         return new AiAnswer(true, reason, questions.subList(0, Rules.QUIZ_QUESTIONS));
     }
 
     /** The questions (with the right answers) as JSON text for the database. */
-    public static String toJson(List<QuizQuestion> questions) {
+    public static String toJson(List<AiQuizQuestion> questions) {
         ArrayNode list = MAPPER.createArrayNode();
-        for (QuizQuestion q : questions) {
+        for (AiQuizQuestion q : questions) {
             ObjectNode o = list.addObject();
             o.put("question", q.getQuestion());
             ArrayNode opts = o.putArray("options");
@@ -72,7 +72,7 @@ public final class QuizJson {
     }
 
     /** Reads questions saved by toJson. */
-    public static List<QuizQuestion> fromJson(String json) {
+    public static List<AiQuizQuestion> fromJson(String json) {
         try {
             return readQuestions(MAPPER.readTree(json));
         } catch (JsonProcessingException e) {
@@ -81,8 +81,8 @@ public final class QuizJson {
     }
 
     /** Keeps only the well-formed questions; a broken one is skipped, not fixed. */
-    private static List<QuizQuestion> readQuestions(JsonNode array) {
-        List<QuizQuestion> list = new ArrayList<>();
+    private static List<AiQuizQuestion> readQuestions(JsonNode array) {
+        List<AiQuizQuestion> list = new ArrayList<>();
         if (array == null || !array.isArray()) return list;
         for (JsonNode q : array) {
             String text = q.path("question").asText("").strip();
@@ -98,7 +98,7 @@ public final class QuizJson {
                 if (!s.isEmpty()) options.add(cut(s, MAX_OPTION));
             }
             if (options.size() != Rules.QUIZ_OPTIONS) continue;
-            list.add(new QuizQuestion(cut(text, MAX_QUESTION), options, correct,
+            list.add(new AiQuizQuestion(cut(text, MAX_QUESTION), options, correct,
                     cut(q.path("explanation").asText("").strip(), MAX_EXPLANATION)));
         }
         return list;

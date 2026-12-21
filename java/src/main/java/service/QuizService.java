@@ -17,7 +17,7 @@ import dao.QuizDAO;
 import dao.SubjectDAO;
 import dao.UserDAO;
 import model.Quiz;
-import model.QuizQuestion;
+import model.AiQuizQuestion;
 import model.XpSource;
 import util.MnTime;
 import util.Rules;
@@ -52,7 +52,7 @@ public class QuizService {
     }
 
     /** Saves the questions as a new OPEN quiz. Checks the limit again, inside the transaction. Returns its id. */
-    public int save(int userId, int subjectId, String topic, List<QuizQuestion> questions, Instant now)
+    public int save(int userId, int subjectId, String topic, List<AiQuizQuestion> questions, Instant now)
             throws SQLException, GameException {
         checkCanStart(userId, subjectId, now);
         return quizzes.insert(userId, subjectId, topic, QuizJson.toJson(questions), now);
@@ -60,14 +60,14 @@ public class QuizService {
 
     /**
      * Grades the student's answers (answers.get(i) = the option picked for question i, -1 = none) and gives
-     * Rules.QUIZ_XP_PER_CORRECT per right answer. Must run inside a transaction.
+     * Rules.AI_QUIZ_XP_PER_CORRECT per right answer. Must run inside a transaction.
      */
     public QuizResult submit(int userId, int quizId, List<Integer> answers, Instant now) throws SQLException, GameException {
         Quiz quiz = quizzes.findOwned(quizId, userId);
         if (quiz == null) throw new GameException("Quiz not found.");
         if (quiz.isDone()) throw new GameException("You already sent in this quiz.");
 
-        List<QuizQuestion> questions = quiz.getQuestions();
+        List<AiQuizQuestion> questions = quiz.getQuestions();
         List<Integer> picked = new ArrayList<>();
         int score = 0;
         for (int i = 0; i < questions.size(); i++) {
@@ -79,7 +79,7 @@ public class QuizService {
 
         int startLevel = users.findById(userId).getLevelId();
         int baseXp = Rules.quizXp(score);
-        int granted = game.grantXp(userId, baseXp, XpSource.QUIZ, quizId, now);
+        int granted = game.grantXp(userId, baseXp, XpSource.AI_QUIZ, quizId, now);
         String answerText = picked.stream().map(String::valueOf).collect(Collectors.joining(","));
         if (!quizzes.finish(quizId, userId, answerText, score, granted))
             throw new GameException("You already sent in this quiz."); // rolls back the XP above

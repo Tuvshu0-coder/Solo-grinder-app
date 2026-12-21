@@ -12,7 +12,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import model.QuizQuestion;
+import model.AiQuizQuestion;
 import util.Rules;
 
 class QuizJsonTest {
@@ -72,8 +72,8 @@ class QuizJsonTest {
 
     @Test
     void savedQuestionsComeBackTheSame() throws AiException {
-        List<QuizQuestion> qs = QuizJson.parseAi(answer(5)).questions();
-        List<QuizQuestion> back = QuizJson.fromJson(QuizJson.toJson(qs));
+        List<AiQuizQuestion> qs = QuizJson.parseAi(answer(5)).questions();
+        List<AiQuizQuestion> back = QuizJson.fromJson(QuizJson.toJson(qs));
         assertEquals(qs.size(), back.size());
         for (int i = 0; i < qs.size(); i++) {
             assertEquals(qs.get(i).getQuestion(), back.get(i).getQuestion());

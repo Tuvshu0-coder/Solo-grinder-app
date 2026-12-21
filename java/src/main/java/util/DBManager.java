@@ -45,6 +45,12 @@ public final class DBManager {
         return settings;
     }
 
+    /** An optional line of db.properties (e.g. aiKey), or null if it is missing or empty. */
+    public static String setting(String key) throws SQLException {
+        String value = settings().getProperty(key, "").trim();
+        return value.isEmpty() ? null : value;
+    }
+
     private static String required(String key) throws SQLException {
         String value = settings().getProperty(key);
         if (value == null) throw new SQLException("db.properties has no \"" + key + "\" line.");

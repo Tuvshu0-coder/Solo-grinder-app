@@ -6,7 +6,7 @@ package ai;
 
 import java.util.List;
 
-import model.QuizQuestion;
+import model.AiQuizQuestion;
 
 public interface QuizGenerator {
 
@@ -17,5 +17,5 @@ public interface QuizGenerator {
      * @param mimeType "image/jpeg", "image/png", "image/webp", "image/heic" or "image/heif"
      * @throws AiException with a message for the student if no quiz could be made
      */
-    List<QuizQuestion> generate(String subject, String topic, byte[] image, String mimeType) throws AiException;
+    List<AiQuizQuestion> generate(String subject, String topic, byte[] image, String mimeType) throws AiException;
 }

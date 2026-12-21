@@ -15,7 +15,7 @@ import com.google.genai.types.Part;
 import com.google.genai.types.ThinkingConfig;
 import com.google.genai.types.ThinkingLevel;
 
-import model.QuizQuestion;
+import model.AiQuizQuestion;
 import util.Rules;
 
 public class GeminiQuizGenerator implements QuizGenerator {
@@ -39,7 +39,7 @@ public class GeminiQuizGenerator implements QuizGenerator {
     }
 
     @Override
-    public List<QuizQuestion> generate(String subject, String topic, byte[] image, String mimeType) throws AiException {
+    public List<AiQuizQuestion> generate(String subject, String topic, byte[] image, String mimeType) throws AiException {
         Content content = Content.fromParts(Part.fromText(prompt(subject, topic)), Part.fromBytes(image, mimeType));
         GenerateContentConfig config = GenerateContentConfig.builder()
                 .responseMimeType("application/json") // answer with JSON only
