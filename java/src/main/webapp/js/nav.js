@@ -58,6 +58,7 @@
   document.addEventListener("submit", (e) => {
     const form = e.target;
     if (e.defaultPrevented || form.method !== "post") return;
+    if (form.enctype === "multipart/form-data") return; // file uploads (AI quiz photo) need a normal submit
     const action = new URL(form.action);
     if (action.origin !== location.origin || action.pathname.endsWith("/logout")) return; // logging out ends the timer
     if (!keepAlive() && !form.hasAttribute("data-soft")) return;

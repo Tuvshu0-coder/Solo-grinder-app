@@ -111,4 +111,17 @@ class RulesTest {
         assertEquals(Instant.parse("2026-11-07T16:00:00Z"), MnTime.fromLocalInput("2026-11-08T00:00"));
         assertNull(MnTime.fromLocalInput("not a date"));
     }
+
+    @Test
+    void quizXpIsTenPerRightAnswer() {
+        assertEquals(0, Rules.quizXp(0));
+        assertEquals(30, Rules.quizXp(3));
+        assertEquals(50, Rules.quizXp(Rules.QUIZ_QUESTIONS)); // a perfect quiz = one task at ×1.0
+    }
+
+    @Test
+    void quizXpNeverLeavesItsRange() {
+        assertEquals(0, Rules.quizXp(-2));
+        assertEquals(50, Rules.quizXp(99));
+    }
 }

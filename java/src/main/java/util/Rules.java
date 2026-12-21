@@ -22,8 +22,18 @@ public final class Rules {
     public static final int GUILD_QUEST_PER_MEMBER = 3;                    // rule 18
     public static final int GUILD_QUEST_REWARD = 50;                       // rule 19
     public static final int DAILY_QUEST_COUNT = 3;                         // rule 11
+    public static final int QUIZ_QUESTIONS = 5;                            // AI quiz: questions per quiz
+    public static final int QUIZ_OPTIONS = 4;                              // AI quiz: choices per question
+    public static final int QUIZ_XP_PER_CORRECT = 10;                      // AI quiz: 5/5 = 50 XP, like one task
+    public static final int QUIZ_PER_DAY = 3;                              // AI quiz: new quizzes per day (free AI tier)
+    public static final int QUIZ_IMAGE_MAX_BYTES = 5 * 1024 * 1024;        // AI quiz: photo up to 5 MB
 
     private Rules() {}
+
+    /** AI quiz: XP for `correct` right answers (0..QUIZ_QUESTIONS). Still goes through the daily cap. */
+    public static int quizXp(int correct) {
+        return Math.max(0, Math.min(correct, QUIZ_QUESTIONS)) * QUIZ_XP_PER_CORRECT;
+    }
 
     /** XP multiplier for finishing a task at `now` (section 8 table, plus rules 4, 7, 8). */
     public static double multiplier(Instant createdAt, Instant deadline, boolean deadlineEdited,

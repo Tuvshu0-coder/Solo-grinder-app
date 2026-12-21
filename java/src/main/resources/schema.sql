@@ -136,3 +136,21 @@ CREATE TABLE IF NOT EXISTS `OwnedItem` (
     PRIMARY KEY (`userId`, `itemId`),
     FOREIGN KEY (`userId`) REFERENCES `User` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 );
+-- AI quiz: Gemini writes 5 questions from a photo of the student's homework.
+-- questions = JSON with the correct answers. Only the server reads it, the page never gets the answers early.
+-- answers = what the student picked, e.g. "0,2,1,3,0" (NULL until the quiz is sent in).
+CREATE TABLE IF NOT EXISTS `Quiz` (
+    `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    `userId` INT NOT NULL,
+    `subjectId` INT NOT NULL,
+    `topic` VARCHAR(100) NOT NULL,
+    `questions` TEXT NOT NULL,
+    `answers` VARCHAR(32),
+    `status` VARCHAR(8) NOT NULL DEFAULT 'OPEN',
+    `score` INT,
+    `xpEarned` INT NOT NULL DEFAULT 0,
+    `createdAt` BIGINT NOT NULL,
+    KEY `Quiz_userId_createdAt_idx` (`userId`, `createdAt`),
+    FOREIGN KEY (`userId`) REFERENCES `User` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (`subjectId`) REFERENCES `Subject` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+);

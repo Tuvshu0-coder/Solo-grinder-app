@@ -173,6 +173,20 @@ public class GameService {
         return result;
     }
 
+    /**
+     * After XP that did not come from a task (an AI quiz): move up a level if the XP reaches it, and
+     * unlock a LEVEL achievement that this makes possible. Names of new achievements go into `unlocked`.
+     * Returns the new level, or null if it did not change.
+     */
+    public Integer settleLevel(int userId, int startLevel, Instant now, List<String> unlocked) throws SQLException {
+        int level = updateLevel(userId);
+        if (level != startLevel) {
+            unlocked.addAll(checkAchievements(userId, now));
+            level = updateLevel(userId);
+        }
+        return level != startLevel ? level : null;
+    }
+
     /** Unlocks every achievement the user now qualifies for (once each, rule 14). Returns their names. */
     private List<String> checkAchievements(int userId, Instant now) throws SQLException {
         Map<Integer, Instant> owned = achievements.unlockedBy(userId);
