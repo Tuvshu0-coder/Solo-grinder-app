@@ -1,6 +1,7 @@
 <%-- AI quiz: the open quiz (questions) or a finished one (results), the latest quizzes, and the
      "new quiz" form. QuizServlet never puts the right answers on the page before the quiz is sent in. --%>
 <%@ include file="/WEB-INF/views/_top.jspf" %>
+<div class="quiz-plain">
 <ui:pageTitle title="AI Quiz" sub="Send a photo of your homework. The AI asks you 5 questions about it: ${xpPerRight} XP for every right answer." />
 <ui:flash />
 
@@ -118,5 +119,6 @@
       </c:otherwise>
     </c:choose>
   </aside>
+</div>
 </div>
 <%@ include file="/WEB-INF/views/_bottom.jspf" %>
