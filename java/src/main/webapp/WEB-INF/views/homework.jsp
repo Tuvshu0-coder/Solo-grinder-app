@@ -1,4 +1,4 @@
-<%-- Homework: photos from the phone (QR code), the AI check that unlocks "Done", and the quiz.
+<%-- Homework: photos from the phone (QR code), the AI check that unlocks "Done" (with the quiz inside it).
      HomeworkServlet sets ${task}, ${photoIds}, ${verified}, ${reason}, ${quiz}, ${quizScore},
      and while photos can still be added: ${token}, ${phoneUrl}, ${qrSvg}. --%>
 <%@ include file="/WEB-INF/views/_top.jspf" %>
@@ -48,6 +48,42 @@
               <c:when test="${task.done}"><p class="muted m-0">This task is done. +${task.xpEarned} XP</p></c:when>
               <c:otherwise><div><ui:completeButton id="${task.id}" returnTo="/homework?id=${task.id}" /></div></c:otherwise>
             </c:choose>
+            <%-- the quiz lives here: it only opens once the homework is verified --%>
+            <div id="quiz" class="grid gap-4 border-t-2 border-dashed pt-4">
+              <div class="flex flex-wrap items-baseline justify-between gap-2"><h3 class="m-0 text-base">Quiz</h3><span class="muted">+${quizXp} XP per right answer</span></div>
+              <c:choose>
+                <c:when test="${quizScore != null}">
+                  <p class="m-0 py-2">You got <strong>${quizScore} / ${quiz.size()}</strong> right. The quiz can be taken once.</p>
+                </c:when>
+                <c:when test="${not empty quiz}">
+                  <form method="post" action="${ctx}/homework/quiz/answer" class="grid gap-6 py-2">
+                    <input type="hidden" name="id" value="${task.id}">
+                    <c:forEach var="q" items="${quiz}" varStatus="s">
+                      <fieldset class="m-0 grid gap-2 border-0 p-0">
+                        <legend class="mb-2 font-bold">${s.count}. <c:out value="${q.question}" /></legend>
+                        <c:forEach var="o" items="${q.options}" varStatus="os">
+                          <label class="flex items-start gap-2">
+                            <input type="radio" name="a${s.index}" value="${os.index}" required>
+                            <span><c:out value="${o}" /></span>
+                          </label>
+                        </c:forEach>
+                      </fieldset>
+                    </c:forEach>
+                    <p class="muted m-0">One try only. Check your answers before you send them.</p>
+                    <div><button class="btn">Send answers</button></div>
+                  </form>
+                </c:when>
+                <c:otherwise>
+                  <div class="grid gap-4 py-2">
+                    <p class="m-0">A short quiz about this homework: ${quizSize} easy questions, one try.</p>
+                    <form method="post" action="${ctx}/homework/quiz" data-busy="Making your quiz…">
+                      <input type="hidden" name="id" value="${task.id}">
+                      <button class="btn">Make my quiz</button>
+                    </form>
+                  </div>
+                </c:otherwise>
+              </c:choose>
+            </div>
           </div>
         </c:when>
         <c:otherwise>
@@ -63,44 +99,6 @@
       </c:choose>
     </section>
 
-    <%-- ---------- quiz ---------- --%>
-    <c:if test="${verified}">
-      <section class="panel" id="quiz" aria-label="Quiz">
-        <div class="panel-head"><h2 class="m-0 text-base font-normal">Quiz</h2><span>+${quizXp} XP per right answer</span></div>
-        <c:choose>
-          <c:when test="${quizScore != null}">
-            <p class="m-0 py-2">You got <strong>${quizScore} / ${quiz.size()}</strong> right. The quiz can be taken once.</p>
-          </c:when>
-          <c:when test="${not empty quiz}">
-            <form method="post" action="${ctx}/homework/quiz/answer" class="grid gap-6 py-2">
-              <input type="hidden" name="id" value="${task.id}">
-              <c:forEach var="q" items="${quiz}" varStatus="s">
-                <fieldset class="m-0 grid gap-2 border-0 p-0">
-                  <legend class="mb-2 font-bold">${s.count}. <c:out value="${q.question}" /></legend>
-                  <c:forEach var="o" items="${q.options}" varStatus="os">
-                    <label class="flex items-start gap-2">
-                      <input type="radio" name="a${s.index}" value="${os.index}" required>
-                      <span><c:out value="${o}" /></span>
-                    </label>
-                  </c:forEach>
-                </fieldset>
-              </c:forEach>
-              <p class="muted m-0">One try only. Check your answers before you send them.</p>
-              <div><button class="btn">Send answers</button></div>
-            </form>
-          </c:when>
-          <c:otherwise>
-            <div class="grid gap-4 py-2">
-              <p class="m-0">A short quiz about this homework: ${quizSize} easy questions, one try.</p>
-              <form method="post" action="${ctx}/homework/quiz" data-busy="Making your quiz…">
-                <input type="hidden" name="id" value="${task.id}">
-                <button class="btn">Make my quiz</button>
-              </form>
-            </div>
-          </c:otherwise>
-        </c:choose>
-      </section>
-    </c:if>
   </div>
 
   <%-- ---------- QR for the phone ---------- --%>
