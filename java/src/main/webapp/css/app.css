@@ -1992,6 +1992,12 @@ main:has(.pomo-mini iframe) {
     display: none;
   }
 }
+.hp-bar .track > i {
+  background: var(--rose) repeating-linear-gradient(90deg, transparent 0 22px, var(--rose-dark) 22px 24px);
+}
+.hp-low {
+  color: var(--rose);
+}
 @property --tw-translate-x {
   syntax: "*";
   inherits: false;

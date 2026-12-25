@@ -124,4 +124,14 @@ class RulesTest {
         assertEquals(0, Rules.quizXp(-2));
         assertEquals(50, Rules.quizXp(99));
     }
+
+    @Test
+    void idleDrainStartsAfterTwoQuietDaysAndCountsEachDayOnce() {
+        // last task finished on the 1st: the 2nd and 3rd are grace days, the 4th is the first that drains
+        assertEquals(0, Rules.idleDays("2026-12-01", "2026-12-01", "2026-12-03"));
+        assertEquals(1, Rules.idleDays("2026-12-01", "2026-12-03", "2026-12-04"));
+        assertEquals(3, Rules.idleDays("2026-12-01", "2026-12-01", "2026-12-06")); // 4th, 5th, 6th
+        assertEquals(0, Rules.idleDays("2026-12-01", "2026-12-06", "2026-12-06")); // already checked today
+        assertEquals(2, Rules.idleDays("2026-12-01", "2026-12-04", "2026-12-06")); // 4th was already drained
+    }
 }

@@ -93,3 +93,6 @@
   .cal-day.today { background-color: color-mix(in srgb, var(--butter) 18%, transparent); }
   .cal-none { display: none; }
 }
+/* Health bar on the dashboard: the progress track in rose; the number turns rose at 30% or less. */
+.hp-bar .track > i { background: var(--rose) repeating-linear-gradient(90deg, transparent 0 22px, var(--rose-dark) 22px 24px); }
+.hp-low { color: var(--rose); }

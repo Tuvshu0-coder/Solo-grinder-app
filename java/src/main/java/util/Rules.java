@@ -21,6 +21,12 @@ public final class Rules {
     public static final Duration GUILD_COOLDOWN = Duration.ofDays(7);      // rule 16
     public static final int GUILD_QUEST_PER_MEMBER = 3;                    // rule 18
     public static final int GUILD_QUEST_REWARD = 50;                       // rule 19
+    // Health (HP), like Habitica: neglect hurts, studying heals, 0 HP = faint (GameService.hurt).
+    public static final int MAX_HP = 50;
+    public static final int OVERDUE_DAMAGE = 10;   // once, when a task passes its deadline unfinished
+    public static final int IDLE_GRACE_DAYS = 2;   // days without a finished task before HP starts to drain
+    public static final int IDLE_DAMAGE = 5;       // per day after that
+    public static final int ON_TIME_HEAL = 2;      // per task finished on time
     public static final int DAILY_QUEST_COUNT = 3;                         // rule 11
     public static final int QUIZ_QUESTIONS = 5;                            // AI quiz: questions per quiz
     public static final int QUIZ_OPTIONS = 4;                              // AI quiz: choices per question
@@ -110,6 +116,17 @@ public final class Rules {
     /** Rule 18: the smallest allowed guild quest target. */
     public static int minGuildQuestTarget(int memberCount) {
         return Math.max(1, memberCount) * GUILD_QUEST_PER_MEMBER;
+    }
+
+    /**
+     * Health: how many days of idle drain are due since the last check (exclusive) up to today (inclusive).
+     * A day drains when it is more than IDLE_GRACE_DAYS after the last finished task. All are YYYY-MM-DD.
+     */
+    public static int idleDays(String lastDoneDay, String checkedDay, String today) {
+        java.time.LocalDate from = java.time.LocalDate.parse(checkedDay).plusDays(1);
+        java.time.LocalDate firstDrain = java.time.LocalDate.parse(lastDoneDay).plusDays(IDLE_GRACE_DAYS + 1);
+        if (firstDrain.isAfter(from)) from = firstDrain;
+        return (int) Math.max(0, java.time.temporal.ChronoUnit.DAYS.between(from, java.time.LocalDate.parse(today)) + 1);
     }
 
     public static String multiplierLabel(Double m) {
