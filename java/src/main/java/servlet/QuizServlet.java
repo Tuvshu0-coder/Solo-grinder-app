@@ -186,7 +186,8 @@ public class QuizServlet extends BaseServlet {
         if (r.granted() < r.baseXp()) parts.add("daily 400 XP cap reached, " + (r.baseXp() - r.granted()) + " XP cut");
         if (!r.achievements().isEmpty()) parts.add("Achievement: " + String.join(", ", r.achievements()));
         if (r.leveledUpTo() != null) parts.add("LEVEL UP → " + r.leveledUpTo() + "!");
-        back(req, res, "/quiz?id=" + quizId, "msg", String.join(" · ", parts));
+        if (r.leveledUpTo() != null) celebrate(req, res, "/quiz?id=" + quizId, "level", String.join(" · ", parts));
+        else back(req, res, "/quiz?id=" + quizId, "msg", String.join(" · ", parts));
     }
 
     /** The uploaded photo's bytes, or null if none was chosen. */

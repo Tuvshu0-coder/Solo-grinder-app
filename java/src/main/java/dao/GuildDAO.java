@@ -18,7 +18,7 @@ import model.TaskType;
 public class GuildDAO extends BaseDAO {
 
     private static final String GUILD = "SELECT g.*, (SELECT COUNT(*) FROM GuildMember m WHERE m.guildId = g.id) AS members FROM Guild g ";
-    private static final String MEMBER = "SELECT gm.*, u.username, u.isSuspended FROM GuildMember gm JOIN User u ON u.id = gm.userId ";
+    private static final String MEMBER = "SELECT gm.*, u.username, u.isSuspended, u.avatar FROM GuildMember gm JOIN User u ON u.id = gm.userId ";
 
     public GuildDAO(Connection con) {
         super(con);
@@ -116,7 +116,8 @@ public class GuildDAO extends BaseDAO {
         try (PreparedStatement ps = prepare(sql, params); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 list.add(new GuildMember(rs.getInt("guildId"), rs.getInt("userId"), rs.getString("role"),
-                        instant(rs, "joinedAt"), rs.getString("username"), bool(rs, "isSuspended")));
+                        instant(rs, "joinedAt"), rs.getString("username"), bool(rs, "isSuspended"),
+                        rs.getString("avatar")));
             }
         }
         return list;

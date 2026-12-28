@@ -10,14 +10,17 @@ public class GuildMember {
     private final Instant joinedAt;
     private final String username;
     private final boolean suspended;
+    private final String avatar; // the character's look as JSON; null = not created yet
 
-    public GuildMember(int guildId, int userId, String role, Instant joinedAt, String username, boolean suspended) {
+    public GuildMember(int guildId, int userId, String role, Instant joinedAt, String username, boolean suspended,
+                       String avatar) {
         this.guildId = guildId;
         this.userId = userId;
         this.role = role;
         this.joinedAt = joinedAt;
         this.username = username;
         this.suspended = suspended;
+        this.avatar = avatar;
     }
 
     public int getGuildId() { return guildId; }
@@ -27,4 +30,5 @@ public class GuildMember {
     public Instant getJoinedAt() { return joinedAt; }
     public String getUsername() { return username; }
     public boolean isSuspended() { return suspended; }
+    public String getAvatar() { return avatar; }
 }

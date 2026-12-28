@@ -78,7 +78,7 @@ public class GuildService {
                     xp.sumSinceExcluding(m.getUserId(), since, XpSource.GUILD_QUEST),
                     tasks.countDone(m.getUserId(), since, true),
                     tasks.countDone(m.getUserId(), since, false),
-                    m.getJoinedAt()));
+                    m.getJoinedAt(), m.getAvatar()));
         }
         rows.sort(Comparator.comparingInt(LeaderboardRow::getWeekXp).reversed()
                 .thenComparing(Comparator.comparingInt(LeaderboardRow::getEarlyCount).reversed())

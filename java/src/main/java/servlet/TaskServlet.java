@@ -178,7 +178,7 @@ public class TaskServlet extends BaseServlet {
             parts.add("Achievement: " + String.join(", ", r.getAchievementsUnlocked()));
         if (r.getLeveledUpTo() != null) parts.add("LEVEL UP → " + r.getLeveledUpTo() + "!");
         if (r.isGuildQuestCompleted()) parts.add("Guild quest done! +" + Rules.GUILD_QUEST_REWARD + " XP");
-        back(req, res, returnTo, "msg", String.join(" · ", parts));
+        celebrate(req, res, returnTo, r.getLeveledUpTo() != null ? "level" : "task", String.join(" · ", parts));
     }
 
     private void changeDeadline(HttpServletRequest req, HttpServletResponse res) throws Exception {

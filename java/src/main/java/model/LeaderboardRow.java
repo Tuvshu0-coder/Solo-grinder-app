@@ -11,9 +11,10 @@ public class LeaderboardRow {
     private final int earlyCount;
     private final int doneCount;
     private final Instant joinedAt;
+    private final String avatar;
 
     public LeaderboardRow(int userId, String username, String role, int weekXp, int earlyCount, int doneCount,
-                          Instant joinedAt) {
+                          Instant joinedAt, String avatar) {
         this.userId = userId;
         this.username = username;
         this.role = role;
@@ -21,6 +22,7 @@ public class LeaderboardRow {
         this.earlyCount = earlyCount;
         this.doneCount = doneCount;
         this.joinedAt = joinedAt;
+        this.avatar = avatar;
     }
 
     public int getUserId() { return userId; }
@@ -31,4 +33,5 @@ public class LeaderboardRow {
     public int getEarlyCount() { return earlyCount; }
     public int getDoneCount() { return doneCount; }
     public Instant getJoinedAt() { return joinedAt; }
+    public String getAvatar() { return avatar; }
 }
