@@ -49,8 +49,9 @@
           <c:set var="me" value="${r.userId == user.id}" />
           <%-- placing tiles reuse the rank frames: gold, light slate, gray, then white --%>
           <c:set var="frame" value="${s.index == 0 ? 'A' : s.index == 1 ? 'D' : s.index == 2 ? 'C' : 'E'}" />
-          <li class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-2 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] ${s.index > 0 ? 'dash-sep' : ''} ${me ? 'bg-violet-light' : ''}">
+          <li class="grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-2 py-3 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto] ${s.index > 0 ? 'dash-sep' : ''} ${me ? 'bg-violet-light' : ''}">
             <span class="rank sm" style="border-image-source: var(--frame-rank-${frame})" aria-label="Place ${s.count}">${s.count}</span>
+            <span class="portrait">${sg:portrait(r.avatar)}</span>
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-x-3">
                 <span class="truncate"><c:out value="${r.username}" /></span>
@@ -67,7 +68,7 @@
               </div>
             </div>
             <c:if test="${isLeader and not me}">
-              <div class="col-span-2 sm:col-span-1">
+              <div class="col-span-3 sm:col-span-1">
                 <ui:dialog id="member-${r.userId}" label="Manage" title="${r.username}">
                   <form method="post" action="${ctx}/guild/transfer" class="grid gap-2">
                     <input type="hidden" name="userId" value="${r.userId}">
