@@ -567,6 +567,9 @@
     --tw-scale-z: 125%;
     scale: var(--tw-scale-x) var(--tw-scale-y);
   }
+  .scale-\[1\.2\] {
+    scale: 1.2;
+  }
   .-rotate-90 {
     rotate: calc(90deg * -1);
   }

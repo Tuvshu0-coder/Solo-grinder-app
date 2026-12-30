@@ -10,7 +10,7 @@
 
 <%-- ---------- player HUD: the one dark block on the page ---------- --%>
 <section class="hud mb-10 grid grid-cols-1 items-end gap-x-10 gap-y-5 sm:grid-cols-[auto_minmax(0,1fr)]" aria-label="Player">
-  <div class="justify-self-center sm:justify-self-start">${param.win == 'task' ? sg:cheer(user.avatar, 3) : sg:hero(user.avatar, 3, true)}</div>
+  <div class="origin-bottom scale-[1.2] justify-self-center sm:justify-self-start"><%-- 3x sprite x 1.2: head level with the "Level" label --%>${param.win == 'task' ? sg:cheer(user.avatar, 3) : sg:hero(user.avatar, 3, true)}</div>
   <div class="min-w-0">
     <div class="flex flex-wrap items-baseline justify-between gap-x-6">
       <h1 class="m-0 truncate text-3xl font-normal"><c:out value="${user.username}" /></h1>
